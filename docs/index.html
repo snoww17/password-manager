@@ -22,7 +22,7 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <p id="demo-notice" class="notice" hidden>Режим демонстрации. Используйте вымышленные данные. Изменения сбрасываются при перезагрузке.</p>
+    <p id="demo-notice" class="notice" hidden>Демо. Используйте учебные данные. Записи сбрасываются при выходе и перезагрузке.</p>
     <p id="global-message" class="message" role="status" hidden></p>
 
     <section id="auth" class="auth-screen" aria-labelledby="auth-title">
@@ -40,7 +40,7 @@
           <button id="auth-submit" class="button button-primary" type="submit">Войти</button>
           <button id="auth-toggle" class="button button-quiet" type="button">Создать аккаунт</button>
         </form>
-        <button id="demo-open" class="button button-primary" type="button" hidden>Открыть демо</button>
+        <p id="demo-credentials" class="hint" hidden>Логин <code>demo</code> · Мастер-пароль <code>Demo-vault-2026!</code></p>
         <noscript>Для работы приложения включите JavaScript.</noscript>
       </div>
     </section>
@@ -85,8 +85,12 @@
             <div>
               <dt>Пароль</dt>
               <dd class="password-line">
-                <span class="password-mask" aria-label="Пароль скрыт">••••••••••••</span>
-                <button id="copy-password" class="button button-outline" type="button">Копировать пароль</button>
+                <span id="password-mask" class="password-mask" aria-label="Пароль скрыт">••••••••••••</span>
+                <span id="password-value" class="password-value" hidden></span>
+                <div class="password-actions">
+                  <button id="show-password" class="button button-outline" type="button" aria-controls="password-value" aria-pressed="false">Показать пароль</button>
+                  <button id="copy-password" class="button button-outline" type="button">Копировать пароль</button>
+                </div>
               </dd>
             </div>
           </dl>
@@ -135,6 +139,19 @@
       </form>
     </section>
   </main>
+
+  <dialog id="password-dialog" aria-labelledby="password-title">
+    <form id="password-form">
+      <h2 id="password-title">Подтвердите доступ</h2>
+      <label for="confirm-password">Мастер-пароль</label>
+      <input id="confirm-password" name="master_password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
+      <p id="password-message" class="message" role="status" hidden></p>
+      <div class="actions">
+        <button id="confirm-submit" class="button button-primary" type="submit">Подтвердить</button>
+        <button id="confirm-cancel" class="button button-quiet" type="button">Отмена</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="delete-dialog" aria-labelledby="delete-title">
     <form method="dialog">

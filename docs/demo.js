@@ -4,15 +4,14 @@ const alphabets = {
   digits: '0123456789',
   symbols: '!@#$%^&*()-_=+',
 };
-let entries = null;
-let nextId = 1;
+const DEMO_PASSWORD = 'Demo-vault-2026!';
+let session = null;
 
 async function loadEntries() {
   const response = await fetch(new URL('./demo-entries.json', import.meta.url));
-  if (!response.ok) throw new Error('Demo data unavailable');
+  if (!response.ok) throw new Error('Не удалось загрузить учебные записи.');
   const data = await response.json();
-  entries = new Map(data.map((entry) => [entry.id, { ...entry, password: `ExampleOnly-${entry.id}!` }]));
-  nextId = Math.max(0, ...entries.keys()) + 1;
+  return new Map(data.map((entry) => [entry.id, { ...entry, password: `ExampleOnly-${entry.id}!` }]));
 }
 
 function entryView({ id, service, login }) {
@@ -40,11 +39,33 @@ function generate({ length, groups }) {
   return { password: characters.join('') };
 }
 
-export async function demoApi(requestPath, method, body) {
+function fail(status) {
+  throw Object.assign(new Error(`HTTP ${status}`), { status });
+}
+
+export async function demoApi(requestPath, method, body, token) {
   const { pathname: path, searchParams } = new URL(requestPath, 'https://demo.invalid');
-  if (path === '/auth/logout') return;
-  if (path === '/passwords/generate') return generate(body);
-  if (!entries) await loadEntries();
+  if (path === '/auth/login' && method === 'POST') {
+    if (body.username.trim().toLowerCase() !== 'demo' || body.master_password !== DEMO_PASSWORD) fail(401);
+    session = { token: crypto.randomUUID(), entries: null };
+    return { access_token: session.token };
+  }
+  if (!session || session.token !== token) fail(401);
+  const active = session;
+  if (path === '/auth/logout' && method === 'POST') {
+    session = null;
+    return;
+  }
+  if (path === '/passwords/generate' && method === 'POST') return generate(body);
+  if (!active.entries) active.entries = loadEntries();
+  let entries;
+  try {
+    entries = await active.entries;
+  } catch (error) {
+    active.entries = null;
+    throw error;
+  }
+  if (session !== active) fail(401);
 
   if (path === '/entries') {
     if (method === 'GET') {
@@ -53,19 +74,27 @@ export async function demoApi(requestPath, method, body) {
         .filter((entry) => [entry.service, entry.login].some((value) => value.toLocaleLowerCase('ru').includes(query)))
         .map(entryView);
     }
-    const entry = { id: nextId++, ...body };
+    if (method !== 'POST') fail(405);
+    const entry = { ...body, id: crypto.randomUUID() };
     entries.set(entry.id, entry);
     return entryView(entry);
   }
 
-  const id = Number(path.split('/')[2]);
+  const match = /^\/entries\/([^/]+)(\/password)?$/.exec(path);
+  if (!match) fail(404);
+  const id = /^\d+$/.test(match[1]) ? Number(match[1]) : match[1];
   const entry = entries.get(id);
-  if (!entry) throw Object.assign(new Error('Entry unavailable'), { status: 404 });
-  if (path.endsWith('/password')) return { password: entry.password };
+  if (!entry) fail(404);
+  if (match[2]) {
+    if (method !== 'POST') fail(405);
+    if (body?.master_password !== DEMO_PASSWORD) fail(403);
+    return { password: entry.password };
+  }
   if (method === 'DELETE') {
     entries.delete(id);
     return;
   }
   if (method === 'PUT') Object.assign(entry, body);
+  else if (method !== 'GET') fail(405);
   return entryView(entry);
 }

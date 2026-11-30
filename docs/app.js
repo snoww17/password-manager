@@ -13,6 +13,8 @@ const state = {
   listRequest: 0,
 };
 let searchTimer;
+let passwordTimer;
+let confirmation;
 const demoApi = demoMode ? (await import('./demo.js')).demoApi : null;
 
 class ApiError extends Error {
@@ -23,11 +25,21 @@ class ApiError extends Error {
 }
 
 async function api(path, { method = 'GET', body, authenticated = true } = {}) {
-  if (demoApi) return demoApi(path, method, body);
+  const token = authenticated ? state.token : null;
+  try {
+    if (demoApi) return await demoApi(path, method, body, token);
+    return await fetchApi(path, method, body, token);
+  } catch (error) {
+    if (error.status === 401 && token && state.token === token) {
+      resetSession('Сессия завершилась. Войдите снова.');
+    }
+    throw error;
+  }
+}
 
-  const token = state.token;
+async function fetchApi(path, method, body, token) {
   const headers = { Accept: 'application/json' };
-  if (authenticated && token) headers.Authorization = `Bearer ${token}`;
+  if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
   let response;
@@ -43,9 +55,6 @@ async function api(path, { method = 'GET', body, authenticated = true } = {}) {
     throw new Error('Не удалось связаться с сервером. Проверьте подключение и повторите попытку.');
   }
 
-  if (response.status === 401 && authenticated && token && state.token === token) {
-    resetSession('Сессия завершилась. Войдите снова.');
-  }
   if (!response.ok) throw new ApiError(response.status);
   return response.status === 204 ? undefined : response.json();
 }
@@ -53,6 +62,7 @@ async function api(path, { method = 'GET', body, authenticated = true } = {}) {
 function describeError(error) {
   switch (error.status) {
     case 401: return 'Проверьте имя пользователя и мастер-пароль.';
+    case 403: return 'Неверный мастер-пароль.';
     case 404: return 'Запись не найдена. Вернитесь к списку.';
     case 409: return 'Не удалось выполнить действие из-за конфликта данных.';
     case 422: return 'Проверьте введённые данные.';
@@ -71,6 +81,10 @@ function message(id, value = '', type = 'success') {
 }
 
 function show(screen) {
+  if (state.screen === 'detail') {
+    hidePassword();
+    cancelConfirmation();
+  }
   if (state.screen === 'editor' && screen !== 'editor') {
     $('entry-form').reset();
     setPasswordVisible(false);
@@ -99,7 +113,7 @@ function resetSession(info = '') {
   $('detail-login').textContent = '';
   $('auth-form').reset();
   if ($('delete-dialog').open) $('delete-dialog').close('cancel');
-  if (!demoMode) setAuthMode(false);
+  setAuthMode(false);
   show('auth');
   message('global-message', info);
 }
@@ -109,7 +123,7 @@ function setAuthMode(register) {
   $('auth-title').textContent = register ? 'Создание аккаунта' : 'Вход в хранилище';
   $('auth-description').textContent = register
     ? 'Придумайте имя пользователя и мастер-пароль.'
-    : 'Введите имя пользователя и мастер-пароль.';
+    : demoMode ? 'Войдите под учебным аккаунтом.' : 'Введите имя пользователя и мастер-пароль.';
   $('auth-submit').textContent = register ? 'Создать аккаунт' : 'Войти';
   $('auth-toggle').textContent = register ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт';
   $('auth-password').autocomplete = register ? 'new-password' : 'current-password';
@@ -359,39 +373,103 @@ $('entry-form').addEventListener('submit', (event) => {
   });
 });
 
-$('copy-password').addEventListener('click', () => {
-  const navigation = state.navigation;
-  const id = state.entry?.id;
-  if (!id) return;
-  if (!navigator.clipboard) {
-    message('detail-message', 'Буфер обмена недоступен в этом браузере или на этом адресе.', 'error');
+function hidePassword() {
+  clearTimeout(passwordTimer);
+  $('password-value').textContent = '';
+  $('password-value').hidden = true;
+  $('password-mask').hidden = false;
+  $('show-password').textContent = 'Показать пароль';
+  $('show-password').setAttribute('aria-pressed', 'false');
+}
+
+function showPassword(password) {
+  $('password-value').textContent = password;
+  $('password-value').hidden = false;
+  $('password-mask').hidden = true;
+  $('show-password').textContent = 'Скрыть пароль';
+  $('show-password').setAttribute('aria-pressed', 'true');
+  passwordTimer = setTimeout(hidePassword, 15000);
+}
+
+function cancelConfirmation() {
+  confirmation = null;
+  $('password-form').reset();
+  if ($('password-dialog').open) $('password-dialog').close();
+}
+
+function confirmPassword(action) {
+  if (!state.entry || $('password-dialog').open) return;
+  if (action === 'copy' && !navigator.clipboard) {
+    message('detail-message', 'Буфер обмена недоступен.', 'error');
     return;
   }
-  void whileBusy(['copy-password'], async () => {
-    message('detail-message', 'Получаем пароль…', 'loading');
-    try {
-      const password = api(`/entries/${id}/password`).then((result) => {
-        if (navigation !== state.navigation) throw new DOMException('Screen changed', 'AbortError');
+  confirmation = { action, entryId: state.entry.id };
+  $('password-title').textContent = action === 'show' ? 'Показать пароль' : 'Копировать пароль';
+  message('password-message');
+  $('password-dialog').showModal();
+  $('confirm-password').focus();
+}
+
+$('show-password').addEventListener('click', () => {
+  if ($('password-value').hidden) confirmPassword('show');
+  else hidePassword();
+});
+$('copy-password').addEventListener('click', () => confirmPassword('copy'));
+$('confirm-cancel').addEventListener('click', cancelConfirmation);
+$('password-dialog').addEventListener('cancel', (event) => {
+  event.preventDefault();
+  cancelConfirmation();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    hidePassword();
+    cancelConfirmation();
+  }
+});
+
+$('password-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const request = confirmation;
+  if (!request) return;
+  const body = { master_password: $('confirm-password').value };
+  $('confirm-password').value = '';
+
+  void whileBusy(['confirm-submit'], async () => {
+    message('password-message', 'Проверяем мастер-пароль…', 'loading');
+    const password = api(`/entries/${request.entryId}/password`, { method: 'POST', body })
+      .then((result) => {
+        if (confirmation !== request) throw new DOMException('Confirmation closed', 'AbortError');
         return result.password;
       });
-      if (navigator.clipboard.write && window.ClipboardItem) {
-        const item = new ClipboardItem({ 'text/plain': password.then((value) => new Blob([value], { type: 'text/plain' })) });
-        try {
-          await Promise.all([navigator.clipboard.write([item]), password]);
-        } catch (error) {
-          await password;
-          throw error;
-        }
+
+    try {
+      if (request.action === 'show') {
+        showPassword(await password);
+        message('detail-message');
       } else {
-        await navigator.clipboard.writeText(await password);
+        if (navigator.clipboard.write && window.ClipboardItem) {
+          const content = password.then((value) => new Blob([value], { type: 'text/plain' }));
+          const item = new ClipboardItem({ 'text/plain': content });
+          try {
+            await Promise.all([navigator.clipboard.write([item]), password]);
+          } catch (error) {
+            await password;
+            throw error;
+          }
+        } else {
+          await navigator.clipboard.writeText(await password);
+        }
+        if (confirmation !== request) return;
+        message('detail-message', 'Пароль скопирован.');
       }
-      if (navigation === state.navigation) message('detail-message', 'Пароль скопирован.');
+      cancelConfirmation();
     } catch (error) {
-      if (navigation === state.navigation) {
-        message('detail-message', error.name === 'NotAllowedError'
-          ? 'Браузер не разрешил доступ к буферу обмена.'
-          : describeError(error), 'error');
-      }
+      if (confirmation !== request) return;
+      message('password-message', error.name === 'NotAllowedError'
+        ? 'Браузер заблокировал копирование.'
+        : describeError(error), 'error');
+      $('confirm-password').focus();
     }
   });
 });
@@ -418,9 +496,7 @@ $('delete-dialog').addEventListener('close', (event) => {
 
 if (demoMode) {
   $('demo-notice').hidden = false;
-  $('auth-form').hidden = true;
-  $('auth-title').textContent = 'Демонстрация хранилища';
-  $('auth-description').textContent = 'Откройте демо, чтобы посмотреть список, добавить запись и попробовать генератор.';
-  $('demo-open').hidden = false;
-  $('demo-open').addEventListener('click', () => void openVault('Демо', 'demo'));
+  $('demo-credentials').hidden = false;
+  $('auth-toggle').hidden = true;
+  setAuthMode(false);
 }
