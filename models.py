@@ -21,9 +21,12 @@ class RequestModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Credentials(RequestModel):
-    username: Username
+class MasterPassword(RequestModel):
     master_password: SecretStr = Field(min_length=12, max_length=128)
+
+
+class Credentials(MasterPassword):
+    username: Username
 
 
 class NewEntry(RequestModel):
