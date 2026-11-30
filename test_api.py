@@ -1,0 +1,132 @@
+import json
+import os
+import unittest
+from contextlib import ExitStack
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from uuid import uuid4
+
+import psycopg
+from fastapi.testclient import TestClient
+
+from app import app
+
+
+class VaultAPITest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        test_database = os.getenv("VAULT_TEST_DATABASE_URL")
+        if not test_database:
+            raise unittest.SkipTest("Задайте VAULT_TEST_DATABASE_URL для отдельной тестовой базы.")
+        cls.stack = ExitStack()
+        cls.addClassCleanup(cls.stack.close)
+        directory = Path(cls.stack.enter_context(TemporaryDirectory()))
+        cls.stack.enter_context(patch.dict(os.environ, {
+            "DATABASE_URL": test_database,
+            "VAULT_KEY_FILE": str(directory / "test.key"),
+        }))
+        cls.db_name = test_database
+        cls.client = cls.stack.enter_context(TestClient(app))
+
+    def setUp(self):
+        suffix = uuid4().hex[:12]
+        self.owner = {"username": f"test-owner-{suffix}", "master_password": "Example-owner-2026!"}
+        self.other = {"username": f"test-other-{suffix}", "master_password": "Example-other-2026!"}
+        self.addCleanup(self.delete_test_users)
+        for credentials in (self.owner, self.other):
+            self.assertEqual(self.client.post("/auth/register", json=credentials).status_code, 201)
+        self.owner_headers = self.login(self.owner)
+        self.other_headers = self.login(self.other)
+        self.entry_password = "Example-only-vault-entry!"
+        created = self.client.post("/entries", headers=self.owner_headers, json={
+            "service": "Учебная почта", "login": "student@example.test", "password": self.entry_password,
+        })
+        self.assertEqual(created.status_code, 201)
+        self.entry_url = f"/entries/{created.json()['id']}"
+        self.password_url = f"{self.entry_url}/password"
+        self.confirm = {"master_password": self.owner["master_password"]}
+
+    def delete_test_users(self):
+        with psycopg.connect(self.db_name) as db:
+            db.execute("DELETE FROM users WHERE username IN (%s, %s)", (self.owner["username"], self.other["username"]))
+
+    def login(self, credentials):
+        response = self.client.post("/auth/login", json=credentials)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["expires_in"], 3600)
+        return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    def test_password_requires_valid_session(self):
+        anonymous = self.client.post(self.password_url, json=self.confirm)
+        self.assertEqual(anonymous.status_code, 401)
+        self.assertNotIn(self.entry_password, anonymous.text)
+        self.assertEqual(self.client.post("/auth/logout", headers=self.owner_headers).status_code, 204)
+        self.assertEqual(self.client.post(self.password_url, headers=self.owner_headers, json=self.confirm).status_code, 401)
+
+    def test_other_account_cannot_read_or_change_entry(self):
+        for method in ("GET", "DELETE"):
+            self.assertEqual(self.client.request(method, self.entry_url, headers=self.other_headers).status_code, 404)
+        update = self.client.put(self.entry_url, headers=self.other_headers, json={"service": "Тест", "login": "example"})
+        self.assertEqual(update.status_code, 404)
+        secret = self.client.post(self.password_url, headers=self.other_headers, json=self.confirm)
+        self.assertEqual(secret.status_code, 404)
+        self.assertNotIn(self.entry_password, secret.text)
+        self.assertEqual(self.client.get("/entries", headers=self.other_headers).json(), [])
+
+    def test_owner_reenters_master_password(self):
+        missing = self.client.post(self.password_url, headers=self.owner_headers, json={})
+        self.assertEqual(missing.status_code, 422)
+        wrong = self.client.post(self.password_url, headers=self.owner_headers, json={
+            "master_password": self.other["master_password"],
+        })
+        self.assertEqual(wrong.status_code, 403)
+        self.assertNotIn("Example-other-2026!", wrong.text)
+        legacy_get = self.client.get(self.password_url, headers=self.owner_headers)
+        self.assertIn(legacy_get.status_code, (404, 405))
+        self.assertNotIn(self.entry_password, legacy_get.text)
+        correct = self.client.post(self.password_url, headers=self.owner_headers, json=self.confirm)
+        self.assertEqual(correct.status_code, 200)
+        self.assertEqual(correct.headers["cache-control"], "no-store")
+        self.assertEqual(correct.json(), {"password": self.entry_password})
+
+    def test_expired_session_is_rejected(self):
+        token = self.owner_headers["Authorization"].split()[1]
+        with psycopg.connect(self.db_name) as db:
+            db.execute("UPDATE sessions SET expires_at = now() WHERE token_hash = %s", (sha256(token.encode()).digest(),))
+        expired = self.client.post(self.password_url, headers=self.owner_headers, json=self.confirm)
+        self.assertEqual(expired.status_code, 401)
+
+    def test_search_update_delete_and_encryption(self):
+        results = self.client.get("/entries", headers=self.owner_headers, params={"q": "ПОЧТА"})
+        self.assertEqual(results.status_code, 200)
+        self.assertEqual(len(results.json()), 1)
+        self.assertNotIn("password", results.json()[0])
+        entry = self.client.get(self.entry_url, headers=self.owner_headers).json()
+        self.assertNotIn(self.entry_password, json.dumps(entry))
+        with psycopg.connect(self.db_name) as db:
+            ciphertext = db.execute("SELECT password_ciphertext FROM entries WHERE id = %s", (entry["id"],)).fetchone()[0]
+            self.assertNotIn(self.entry_password.encode(), ciphertext)
+        changed = self.client.put(self.entry_url, headers=self.owner_headers, json={
+            "service": "Учебная почта", "login": "changed@example.test",
+        })
+        self.assertEqual(changed.json()["login"], "changed@example.test")
+        self.assertEqual(self.client.post(self.password_url, headers=self.owner_headers, json=self.confirm).json()["password"],
+                         self.entry_password)
+        self.assertEqual(self.client.delete(self.entry_url, headers=self.owner_headers).status_code, 204)
+        self.assertEqual(self.client.get(self.entry_url, headers=self.owner_headers).status_code, 404)
+
+    def test_generator_and_published_schema(self):
+        response = self.client.post("/passwords/generate", headers=self.owner_headers, json={
+            "length": 18, "groups": ["lower", "digits"],
+        })
+        self.assertEqual(response.status_code, 200)
+        password = response.json()["password"]
+        self.assertEqual(len(password), 18)
+        self.assertRegex(password, "[a-z]")
+        self.assertRegex(password, "[0-9]")
+        self.assertTrue(all(c.islower() or c.isdigit() for c in password))
+        static = json.loads((Path(__file__).parent / "docs" / "openapi.json").read_text(encoding="utf-8"))
+        self.assertEqual(static["paths"].keys(), app.openapi()["paths"].keys())
+        self.assertEqual(static["paths"]["/entries/{entry_id}/password"].keys(), {"post"})
