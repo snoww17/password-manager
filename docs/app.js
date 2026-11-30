@@ -1,4 +1,5 @@
 import { demoMode } from './config.js';
+import { clearDetailImages, clearImagePicker, imageChanges, openImagePicker, showDetailImages } from './attachments.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['auth', 'vault', 'detail', 'editor'];
@@ -18,17 +19,18 @@ let confirmation;
 const demoApi = demoMode ? (await import('./demo.js')).demoApi : null;
 
 class ApiError extends Error {
-  constructor(status) {
+  constructor(status, detail) {
     super(`HTTP ${status}`);
     this.status = status;
+    this.detail = detail;
   }
 }
 
-async function api(path, { method = 'GET', body, authenticated = true } = {}) {
+async function api(path, { method = 'GET', body, authenticated = true, binary = false } = {}) {
   const token = authenticated ? state.token : null;
   try {
     if (demoApi) return await demoApi(path, method, body, token);
-    return await fetchApi(path, method, body, token);
+    return await fetchApi(path, method, body, token, binary);
   } catch (error) {
     if (error.status === 401 && token && state.token === token) {
       resetSession('Сессия завершилась. Войдите снова.');
@@ -37,8 +39,8 @@ async function api(path, { method = 'GET', body, authenticated = true } = {}) {
   }
 }
 
-async function fetchApi(path, method, body, token) {
-  const headers = { Accept: 'application/json' };
+async function fetchApi(path, method, body, token, binary) {
+  const headers = { Accept: binary ? 'image/webp' : 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -55,8 +57,12 @@ async function fetchApi(path, method, body, token) {
     throw new Error('Не удалось связаться с сервером. Проверьте подключение и повторите попытку.');
   }
 
-  if (!response.ok) throw new ApiError(response.status);
-  return response.status === 204 ? undefined : response.json();
+  if (!response.ok) {
+    const error = await response.json().catch(() => null);
+    throw new ApiError(response.status, error?.detail);
+  }
+  if (response.status === 204) return;
+  return binary ? response.blob() : response.json();
 }
 
 function describeError(error) {
@@ -65,7 +71,8 @@ function describeError(error) {
     case 403: return 'Неверный мастер-пароль.';
     case 404: return 'Запись не найдена. Вернитесь к списку.';
     case 409: return 'Не удалось выполнить действие из-за конфликта данных.';
-    case 422: return 'Проверьте введённые данные.';
+    case 413: return typeof error.detail === 'string' ? error.detail : 'Файл превышает допустимый размер.';
+    case 422: return typeof error.detail === 'string' ? error.detail : 'Проверьте введённые данные.';
     default:
       return error.status
         ? 'Сервер не смог выполнить запрос. Повторите попытку.'
@@ -84,10 +91,12 @@ function show(screen) {
   if (state.screen === 'detail') {
     hidePassword();
     cancelConfirmation();
+    clearDetailImages();
   }
   if (state.screen === 'editor' && screen !== 'editor') {
     $('entry-form').reset();
     setPasswordVisible(false);
+    clearImagePicker();
   }
   clearTimeout(searchTimer);
   state.screen = screen;
@@ -241,6 +250,7 @@ async function openDetail(id, notice = '') {
     $('detail-login').textContent = entry.login;
     $('detail-content').hidden = false;
     message('detail-message', notice);
+    void showDetailImages(api, id, () => navigation === state.navigation);
   } catch (error) {
     if (navigation === state.navigation) message('detail-message', describeError(error), 'error');
   }
@@ -267,7 +277,8 @@ function openEditor(entry = null) {
     : 'Введите пароль или создайте его при помощи генератора.';
   message('editor-message');
   message('generator-message');
-  show('editor');
+  const navigation = show('editor');
+  void openImagePicker(api, entry?.id, () => navigation === state.navigation);
 }
 
 function leaveEditor() {
@@ -362,6 +373,8 @@ $('entry-form').addEventListener('submit', (event) => {
   void whileBusy(['save', 'generate'], async () => {
     message('editor-message', 'Сохраняем запись…', 'loading');
     try {
+      Object.assign(body, await imageChanges());
+      if (navigation !== state.navigation) return;
       const saved = await api(editing ? `/entries/${editing.id}` : '/entries', {
         method: editing ? 'PUT' : 'POST',
         body,

@@ -3,7 +3,7 @@
   "info": {
     "title": "Менеджер паролей",
     "description": "API учебного проекта. Регистрация и вход, работа с личными записями и генерация паролей.",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "paths": {
     "/health": {
@@ -372,6 +372,117 @@
         }
       }
     },
+    "/entries/{entry_id}/images": {
+      "get": {
+        "tags": [
+          "Записи"
+        ],
+        "summary": "Получить список изображений записи",
+        "operationId": "list_entry_images_entries__entry_id__images_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EntryImageView"
+                  },
+                  "title": "Response List Entry Images Entries  Entry Id  Images Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/entries/{entry_id}/images/{image_id}": {
+      "get": {
+        "tags": [
+          "Записи"
+        ],
+        "summary": "Открыть изображение своей записи",
+        "operationId": "get_entry_image_entries__entry_id__images__image_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entry Id"
+            }
+          },
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Image Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/entries/{entry_id}/password": {
       "post": {
         "tags": [
@@ -515,6 +626,58 @@
         ],
         "title": "Credentials"
       },
+      "EntryImageInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "media_type": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "title": "Media Type"
+          },
+          "data": {
+            "type": "string",
+            "maxLength": 6990508,
+            "minLength": 1,
+            "title": "Data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "media_type",
+          "data"
+        ],
+        "title": "EntryImageInput"
+      },
+      "EntryImageView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "EntryImageView"
+      },
       "EntryUpdate": {
         "properties": {
           "service": {
@@ -543,6 +706,23 @@
               }
             ],
             "title": "Password"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/EntryImageInput"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Images"
+          },
+          "remove_image_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Remove Image Ids"
           }
         },
         "additionalProperties": false,
@@ -694,6 +874,14 @@
             "format": "password",
             "title": "Password",
             "writeOnly": true
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/EntryImageInput"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Images"
           }
         },
         "additionalProperties": false,

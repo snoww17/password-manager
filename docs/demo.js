@@ -43,6 +43,15 @@ function fail(status) {
   throw Object.assign(new Error(`HTTP ${status}`), { status });
 }
 
+function updateImages(entry, { images = [], remove_image_ids = [] }) {
+  const kept = (entry.images ?? []).filter((image) => !remove_image_ids.includes(image.id));
+  if (kept.length + images.length > 3) fail(422);
+  return [
+    ...kept,
+    ...images.map((image) => ({ ...image, id: crypto.randomUUID() })),
+  ];
+}
+
 export async function demoApi(requestPath, method, body, token) {
   const { pathname: path, searchParams } = new URL(requestPath, 'https://demo.invalid');
   if (path === '/auth/login' && method === 'POST') {
@@ -75,17 +84,29 @@ export async function demoApi(requestPath, method, body, token) {
         .map(entryView);
     }
     if (method !== 'POST') fail(405);
-    const entry = { ...body, id: crypto.randomUUID() };
+    const { service, login, password } = body;
+    const entry = { id: crypto.randomUUID(), service, login, password, images: updateImages({}, body) };
     entries.set(entry.id, entry);
     return entryView(entry);
   }
 
-  const match = /^\/entries\/([^/]+)(\/password)?$/.exec(path);
+  const match = /^\/entries\/([^/]+)(?:\/(password|images)(?:\/([^/]+))?)?$/.exec(path);
   if (!match) fail(404);
   const id = /^\d+$/.test(match[1]) ? Number(match[1]) : match[1];
   const entry = entries.get(id);
   if (!entry) fail(404);
-  if (match[2]) {
+  const [, , resource, imageId] = match;
+  if (resource === 'images') {
+    if (method !== 'GET') fail(405);
+    const images = entry.images ?? [];
+    if (!imageId) return images.map(({ id, name }) => ({ id, name }));
+    const image = images.find(({ id }) => id === imageId);
+    if (!image) fail(404);
+    const content = Uint8Array.from(atob(image.data), (character) => character.charCodeAt(0));
+    return new Blob([content], { type: image.media_type });
+  }
+  if (resource === 'password') {
+    if (imageId) fail(404);
     if (method !== 'POST') fail(405);
     if (body?.master_password !== DEMO_PASSWORD) fail(403);
     return { password: entry.password };
@@ -94,7 +115,11 @@ export async function demoApi(requestPath, method, body, token) {
     entries.delete(id);
     return;
   }
-  if (method === 'PUT') Object.assign(entry, body);
+  if (method === 'PUT') {
+    const images = updateImages(entry, body);
+    const { service, login, password = entry.password } = body;
+    Object.assign(entry, { service, login, password, images });
+  }
   else if (method !== 'GET') fail(405);
   return entryView(entry);
 }
