@@ -42,6 +42,7 @@ class NewEntry(RequestModel):
     service: ServiceName
     login: AccountName
     password: SecretStr = Field(min_length=1, max_length=512)
+    avatar: EntryImageInput | None = None
     images: list[EntryImageInput] = Field(default_factory=list, max_length=MAX_ENTRY_IMAGES)
 
 
@@ -49,6 +50,7 @@ class EntryUpdate(RequestModel):
     service: ServiceName
     login: AccountName
     password: SecretStr | None = Field(default=None, min_length=1, max_length=512)
+    avatar: EntryImageInput | None = None
     images: list[EntryImageInput] = Field(default_factory=list, max_length=MAX_ENTRY_IMAGES)
     remove_image_ids: list[UUID] = Field(default_factory=list, max_length=MAX_ENTRY_IMAGES)
 
@@ -82,6 +84,7 @@ class EntryView(BaseModel):
     login: str
     created_at: datetime
     updated_at: datetime
+    has_avatar: bool
 
 
 class EntryImageView(BaseModel):

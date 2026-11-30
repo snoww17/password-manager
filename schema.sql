@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS entries (
     updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE entries ADD COLUMN IF NOT EXISTS avatar_ciphertext bytea;
+
 CREATE INDEX IF NOT EXISTS entries_by_owner ON entries (user_id, created_at, id);
 
 CREATE TABLE IF NOT EXISTS entry_images (

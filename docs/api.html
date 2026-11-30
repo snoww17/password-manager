@@ -34,7 +34,11 @@
       <div><dt><code>POST /passwords/generate</code></dt><dd>Передать длину <code>length</code> от 8 до 128 и массив <code>groups</code> из <code>lower</code>, <code>upper</code>, <code>digits</code>, <code>symbols</code>.</dd></div>
     </dl>
 
-    <h2>Фотографии</h2>
+    <h2>Аватарка записи</h2>
+    <p>Передайте объект <code>avatar</code> при создании или обновлении записи. Укажите <code>null</code> при обновлении, чтобы убрать аватарку. Если поле пропущено, текущая аватарка сохранится. Поле <code>has_avatar</code> показывает, есть ли она у записи.</p>
+    <p><code>GET /entries/{id}/avatar</code> возвращает WebP владельцу записи. Формат поля <code>avatar</code> совпадает с форматом файла вложения ниже.</p>
+
+    <h2>Вложения через API</h2>
     <p>Поля файла в массиве <code>images</code> — <code>name</code>, <code>media_type</code> и <code>data</code> в Base64 без префикса. Поддерживаются JPEG, PNG и WebP. В записи может быть до трёх фотографий по 5 МБ и до 25 мегапикселей каждая.</p>
 
     <h2>Доступ к паролю</h2>

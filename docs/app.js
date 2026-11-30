@@ -1,5 +1,5 @@
 import { demoMode } from './config.js';
-import { clearDetailImages, clearImagePicker, imageChanges, openImagePicker, showDetailImages } from './attachments.js';
+import { avatarChanges, avatarIcon, clearAvatarPicker, clearAvatars, openAvatarPicker, showAvatar } from './avatars.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['auth', 'vault', 'detail', 'editor'];
@@ -88,15 +88,16 @@ function message(id, value = '', type = 'success') {
 }
 
 function show(screen) {
+  clearAvatars();
+  $('detail-avatar').replaceChildren();
   if (state.screen === 'detail') {
     hidePassword();
     cancelConfirmation();
-    clearDetailImages();
   }
   if (state.screen === 'editor' && screen !== 'editor') {
     $('entry-form').reset();
     setPasswordVisible(false);
-    clearImagePicker();
+    clearAvatarPicker();
   }
   clearTimeout(searchTimer);
   state.screen = screen;
@@ -169,18 +170,15 @@ async function openList(notice = '') {
   await loadEntries(notice);
 }
 
-function entryButton(entry, position) {
+function entryButton(entry, position, active) {
   const item = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'entry-button';
   button.dataset.entryId = entry.id;
 
-  const icon = document.createElement('span');
-  icon.className = 'entry-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.dataset.color = position % 4;
-  icon.textContent = entry.service.split(/\s+/).slice(0, 2).map((word) => [...word][0]).join('').toUpperCase();
+  const icon = avatarIcon(entry.service, position % 4);
+  void showAvatar(api, entry, icon, active);
 
   const info = document.createElement('span');
   info.className = 'entry-info';
@@ -204,7 +202,10 @@ function entryButton(entry, position) {
 function renderEntries() {
   const entries = state.entries ?? [];
   const query = $('search').value.trim();
-  $('entries').replaceChildren(...entries.map(entryButton));
+  clearAvatars();
+  const { listRequest, navigation } = state;
+  const active = () => listRequest === state.listRequest && navigation === state.navigation;
+  $('entries').replaceChildren(...entries.map((entry, index) => entryButton(entry, index, active)));
   $('count').textContent = state.entries ? `Записей: ${entries.length}` : '';
   $('empty').hidden = !state.entries || entries.length > 0;
   $('empty').textContent = query ? 'По вашему запросу ничего не найдено.' : 'Записей пока нет. Добавьте первую.';
@@ -250,7 +251,9 @@ async function openDetail(id, notice = '') {
     $('detail-login').textContent = entry.login;
     $('detail-content').hidden = false;
     message('detail-message', notice);
-    void showDetailImages(api, id, () => navigation === state.navigation);
+    const icon = avatarIcon(entry.service);
+    $('detail-avatar').replaceChildren(icon);
+    void showAvatar(api, entry, icon, () => navigation === state.navigation);
   } catch (error) {
     if (navigation === state.navigation) message('detail-message', describeError(error), 'error');
   }
@@ -278,7 +281,7 @@ function openEditor(entry = null) {
   message('editor-message');
   message('generator-message');
   const navigation = show('editor');
-  void openImagePicker(api, entry?.id, () => navigation === state.navigation);
+  openAvatarPicker(api, entry, () => navigation === state.navigation);
 }
 
 function leaveEditor() {
@@ -373,7 +376,7 @@ $('entry-form').addEventListener('submit', (event) => {
   void whileBusy(['save', 'generate'], async () => {
     message('editor-message', 'Сохраняем запись…', 'loading');
     try {
-      Object.assign(body, await imageChanges());
+      Object.assign(body, await avatarChanges());
       if (navigation !== state.navigation) return;
       const saved = await api(editing ? `/entries/${editing.id}` : '/entries', {
         method: editing ? 'PUT' : 'POST',

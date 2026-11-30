@@ -205,10 +205,39 @@ class VaultAPITest(unittest.TestCase):
         self.assertNotIn(stored[0]["id"], [image["id"] for image in updated])
         self.assertIn("replacement.png", [image["name"] for image in updated])
 
+    def test_avatar_is_private_and_can_be_replaced_or_removed(self):
+        avatar_url = f"{self.entry_url}/avatar"
+        fields = {"service": "Почта", "login": "student@example.test"}
+        response = self.client.put(self.entry_url, headers=self.owner_headers, json={
+            **fields, "avatar": self.image_payload(),
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["has_avatar"])
+        self.assertEqual(self.client.get(avatar_url).status_code, 401)
+        self.assertEqual(self.client.get(avatar_url, headers=self.other_headers).status_code, 404)
+        image = self.client.get(avatar_url, headers=self.owner_headers)
+        self.assertEqual(image.status_code, 200)
+        self.assertEqual(image.headers["content-type"], "image/webp")
+        with psycopg.connect(self.db_name) as db:
+            encrypted = db.execute(
+                "SELECT avatar_ciphertext FROM entries WHERE id = %s", (self.entry_url.rsplit("/", 1)[-1],)
+            ).fetchone()[0]
+        self.assertNotIn(image.content, encrypted)
+        kept = self.client.put(self.entry_url, headers=self.owner_headers, json=fields)
+        self.assertTrue(kept.json()["has_avatar"])
+        replaced = self.client.put(self.entry_url, headers=self.owner_headers, json={
+            **fields, "avatar": self.image_payload(color="blue"),
+        })
+        self.assertTrue(replaced.json()["has_avatar"])
+        self.assertNotEqual(self.client.get(avatar_url, headers=self.owner_headers).content, image.content)
+        removed = self.client.put(self.entry_url, headers=self.owner_headers, json={**fields, "avatar": None})
+        self.assertFalse(removed.json()["has_avatar"])
+        self.assertEqual(self.client.get(avatar_url, headers=self.owner_headers).status_code, 404)
+
     @staticmethod
-    def image_payload(name="photo.png"):
+    def image_payload(name="photo.png", color="orange"):
         metadata = PngImagePlugin.PngInfo()
         metadata.add_text("comment", "sample metadata")
-        with Image.new("RGB", (16, 12), "orange") as picture, BytesIO() as raw:
+        with Image.new("RGB", (16, 12), color) as picture, BytesIO() as raw:
             picture.save(raw, "PNG", pnginfo=metadata)
             return {"name": name, "media_type": "image/png", "data": b64encode(raw.getvalue()).decode()}

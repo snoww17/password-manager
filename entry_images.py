@@ -14,8 +14,8 @@ from models import EntryImageInput, MAX_ENCODED_IMAGE, MAX_ENTRY_IMAGES, MAX_IMA
 
 _FORMATS = {"image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 _MAX_PIXELS = 25_000_000
-_MAX_REQUEST_BYTES = MAX_ENTRY_IMAGES * MAX_ENCODED_IMAGE + 64 * 1024
-_TOO_LARGE = "Превышен размер запроса. Можно добавить до 3 изображений по 5 МБ."
+_MAX_REQUEST_BYTES = (MAX_ENTRY_IMAGES + 1) * MAX_ENCODED_IMAGE + 64 * 1024
+_TOO_LARGE = "Превышен размер запроса. Максимальный размер изображения — 5 МБ."
 
 
 class EntryBodyLimit:
@@ -45,7 +45,7 @@ class EntryBodyLimit:
         await self.app(scope, limited_receive, send)
 
 
-def _webp(upload: EntryImageInput) -> bytes:
+def _webp(upload: EntryImageInput, max_size: int = 2048) -> bytes:
     try:
         raw = base64.b64decode(upload.data, validate=True)
     except (binascii.Error, ValueError):
@@ -60,7 +60,7 @@ def _webp(upload: EntryImageInput) -> bytes:
             if getattr(source, "is_animated", False):
                 raise HTTPException(422, "Выберите статичное изображение JPG, PNG или WebP.")
             image = ImageOps.exif_transpose(source)
-            image.thumbnail((2048, 2048))
+            image.thumbnail((max_size, max_size))
             mode = "RGBA" if image.has_transparency_data else "RGB"
             with image.convert(mode) as pixels, BytesIO() as output:
                 pixels.save(output, "WEBP", quality=86, exif=b"", xmp=b"", icc_profile=b"")
@@ -79,3 +79,12 @@ def prepare_images(uploads: list[EntryImageInput], key: AESGCM, owner: UUID, ent
         nonce = secrets.token_bytes(12)
         ciphertext = nonce + key.encrypt(nonce, _webp(upload), image_aad(owner, entry_id, image_id))
         yield image_id, entry_id, upload.name, ciphertext
+
+
+def avatar_aad(owner: UUID, entry_id: UUID) -> bytes:
+    return b"entry-avatar:" + owner.bytes + entry_id.bytes
+
+
+def prepare_avatar(upload: EntryImageInput, key: AESGCM, owner: UUID, entry_id: UUID) -> bytes:
+    nonce = secrets.token_bytes(12)
+    return nonce + key.encrypt(nonce, _webp(upload, max_size=192), avatar_aad(owner, entry_id))

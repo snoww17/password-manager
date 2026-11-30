@@ -20,7 +20,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 
-from entry_images import EntryBodyLimit, image_aad, prepare_images
+from entry_images import EntryBodyLimit, avatar_aad, image_aad, prepare_avatar, prepare_images
 from models import (
     ALPHABETS, MAX_ENTRY_IMAGES, Credentials, EntryImageView, EntryUpdate, EntryView,
     GenerateRequest, LoginView, MasterPassword, NewEntry, PasswordView, UserView,
@@ -31,7 +31,7 @@ SESSION_SECONDS = 3600
 AUTH = HTTPBearer(auto_error=False)
 HASHER = PasswordHasher()
 RANDOMIZER = secrets.SystemRandom()
-ENTRY_FIELDS = "id, service, login, created_at, updated_at"
+ENTRY_FIELDS = "id, service, login, created_at, updated_at, avatar_ciphertext IS NOT NULL AS has_avatar"
 SWAGGER_ASSETS = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.31.0"
 
 
@@ -246,11 +246,12 @@ def create_entry(body: NewEntry, user: UserId, key: Cipher) -> EntryView:
     entry_id = uuid4()
     blob = encrypt(key, user, entry_id, body.password.get_secret_value())
     images = list(prepare_images(body.images, key, user, entry_id))
+    avatar = prepare_avatar(body.avatar, key, user, entry_id) if body.avatar else None
     with connect() as db:
         row = db.execute(
-            f"""INSERT INTO entries (id, user_id, service, login, password_ciphertext)
-            VALUES (%s, %s, %s, %s, %s) RETURNING {ENTRY_FIELDS}""",
-            (entry_id, user, body.service, body.login, blob),
+            f"""INSERT INTO entries (id, user_id, service, login, password_ciphertext, avatar_ciphertext)
+            VALUES (%s, %s, %s, %s, %s, %s) RETURNING {ENTRY_FIELDS}""",
+            (entry_id, user, body.service, body.login, blob, avatar),
         ).fetchone()
         save_images(db, entry_id, images)
     return EntryView(**row)
@@ -271,17 +272,39 @@ def entry_details(entry_id: UUID, user: UserId) -> EntryView:
 def update_entry(entry_id: UUID, body: EntryUpdate, user: UserId, key: Cipher) -> EntryView:
     blob = encrypt(key, user, entry_id, body.password.get_secret_value()) if body.password else None
     images = list(prepare_images(body.images, key, user, entry_id))
+    avatar = prepare_avatar(body.avatar, key, user, entry_id) if body.avatar else None
     with connect() as db:
         row = db.execute(
             f"""UPDATE entries SET service = %s, login = %s,
-            password_ciphertext = COALESCE(%s, password_ciphertext), updated_at = now()
+            password_ciphertext = COALESCE(%s, password_ciphertext),
+            avatar_ciphertext = CASE WHEN %s THEN %s ELSE avatar_ciphertext END, updated_at = now()
             WHERE id = %s AND user_id = %s RETURNING {ENTRY_FIELDS}""",
-            (body.service, body.login, blob, entry_id, user),
+            (body.service, body.login, blob, "avatar" in body.model_fields_set, avatar, entry_id, user),
         ).fetchone()
         if row is None:
             raise missing_entry()
         save_images(db, entry_id, images, body.remove_image_ids)
     return EntryView(**row)
+
+
+@app.get(
+    "/entries/{entry_id}/avatar", tags=["Записи"], summary="Открыть аватарку своей записи",
+    response_class=Response,
+    responses={200: {"content": {"image/webp": {"schema": {"type": "string", "format": "binary"}}}}},
+)
+def get_entry_avatar(entry_id: UUID, user: UserId, key: Cipher) -> Response:
+    with connect() as db:
+        row = db.execute(
+            "SELECT avatar_ciphertext FROM entries WHERE id = %s AND user_id = %s", (entry_id, user)
+        ).fetchone()
+    if row is None or row["avatar_ciphertext"] is None:
+        raise HTTPException(404, "Аватарка не найдена.")
+    blob = row["avatar_ciphertext"]
+    try:
+        body = key.decrypt(blob[:12], blob[12:], avatar_aad(user, entry_id))
+    except InvalidTag:
+        raise HTTPException(409, "Не удалось проверить целостность аватарки.") from None
+    return Response(body, media_type="image/webp")
 
 
 @app.get("/entries/{entry_id}/images", tags=["Записи"], summary="Получить список изображений записи")

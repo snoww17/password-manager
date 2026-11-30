@@ -14,8 +14,8 @@ async function loadEntries() {
   return new Map(data.map((entry) => [entry.id, { ...entry, password: `ExampleOnly-${entry.id}!` }]));
 }
 
-function entryView({ id, service, login }) {
-  return { id, service, login };
+function entryView({ id, service, login, avatar }) {
+  return { id, service, login, has_avatar: Boolean(avatar) };
 }
 
 function randomIndex(size) {
@@ -52,6 +52,11 @@ function updateImages(entry, { images = [], remove_image_ids = [] }) {
   ];
 }
 
+function imageBlob(image) {
+  const content = Uint8Array.from(atob(image.data), (character) => character.charCodeAt(0));
+  return new Blob([content], { type: image.media_type });
+}
+
 export async function demoApi(requestPath, method, body, token) {
   const { pathname: path, searchParams } = new URL(requestPath, 'https://demo.invalid');
   if (path === '/auth/login' && method === 'POST') {
@@ -84,26 +89,30 @@ export async function demoApi(requestPath, method, body, token) {
         .map(entryView);
     }
     if (method !== 'POST') fail(405);
-    const { service, login, password } = body;
-    const entry = { id: crypto.randomUUID(), service, login, password, images: updateImages({}, body) };
+    const { service, login, password, avatar } = body;
+    const entry = { id: crypto.randomUUID(), service, login, password, avatar, images: updateImages({}, body) };
     entries.set(entry.id, entry);
     return entryView(entry);
   }
 
-  const match = /^\/entries\/([^/]+)(?:\/(password|images)(?:\/([^/]+))?)?$/.exec(path);
+  const match = /^\/entries\/([^/]+)(?:\/(password|images|avatar)(?:\/([^/]+))?)?$/.exec(path);
   if (!match) fail(404);
   const id = /^\d+$/.test(match[1]) ? Number(match[1]) : match[1];
   const entry = entries.get(id);
   if (!entry) fail(404);
   const [, , resource, imageId] = match;
+  if (resource === 'avatar') {
+    if (method !== 'GET' || imageId) fail(405);
+    if (!entry.avatar) fail(404);
+    return imageBlob(entry.avatar);
+  }
   if (resource === 'images') {
     if (method !== 'GET') fail(405);
     const images = entry.images ?? [];
     if (!imageId) return images.map(({ id, name }) => ({ id, name }));
     const image = images.find(({ id }) => id === imageId);
     if (!image) fail(404);
-    const content = Uint8Array.from(atob(image.data), (character) => character.charCodeAt(0));
-    return new Blob([content], { type: image.media_type });
+    return imageBlob(image);
   }
   if (resource === 'password') {
     if (imageId) fail(404);
@@ -117,8 +126,8 @@ export async function demoApi(requestPath, method, body, token) {
   }
   if (method === 'PUT') {
     const images = updateImages(entry, body);
-    const { service, login, password = entry.password } = body;
-    Object.assign(entry, { service, login, password, images });
+    const { service, login, password = entry.password, avatar = entry.avatar } = body;
+    Object.assign(entry, { service, login, password, avatar, images });
   }
   else if (method !== 'GET') fail(405);
   return entryView(entry);

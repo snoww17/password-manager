@@ -372,6 +372,55 @@
         }
       }
     },
+    "/entries/{entry_id}/avatar": {
+      "get": {
+        "tags": [
+          "Записи"
+        ],
+        "summary": "Открыть аватарку своей записи",
+        "operationId": "get_entry_avatar_entries__entry_id__avatar_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Entry Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/entries/{entry_id}/images": {
       "get": {
         "tags": [
@@ -707,6 +756,16 @@
             ],
             "title": "Password"
           },
+          "avatar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntryImageInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "images": {
             "items": {
               "$ref": "#/components/schemas/EntryImageInput"
@@ -757,6 +816,10 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "has_avatar": {
+            "type": "boolean",
+            "title": "Has Avatar"
           }
         },
         "type": "object",
@@ -765,7 +828,8 @@
           "service",
           "login",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "has_avatar"
         ],
         "title": "EntryView"
       },
@@ -875,6 +939,16 @@
             "title": "Password",
             "writeOnly": true
           },
+          "avatar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntryImageInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "images": {
             "items": {
               "$ref": "#/components/schemas/EntryImageInput"
@@ -972,10 +1046,5 @@
         "scheme": "bearer"
       }
     }
-  },
-  "servers": [
-    {
-      "url": "http://127.0.0.1:8080"
-    }
-  ]
+  }
 }

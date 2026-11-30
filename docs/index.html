@@ -86,7 +86,8 @@
 
     <section id="detail" class="narrow" aria-labelledby="detail-title" hidden>
       <button class="button button-back" type="button" data-back><span aria-hidden="true">←</span> К списку</button>
-      <div class="page-head">
+      <div class="page-head detail-head">
+        <span id="detail-avatar"></span>
         <div><h1 id="detail-title" tabindex="-1">Запись</h1><p class="muted">Данные учётной записи</p></div>
       </div>
       <div class="panel card-panel">
@@ -107,11 +108,6 @@
               </dd>
             </div>
           </dl>
-          <section id="detail-images" class="entry-images" aria-labelledby="detail-images-title" hidden>
-            <h2 id="detail-images-title">Фотографии</h2>
-            <p id="detail-images-message" class="message" role="status" hidden></p>
-            <ul id="detail-image-list" class="photo-grid"></ul>
-          </section>
           <div class="actions detail-actions">
             <button id="edit-entry" class="button button-primary" type="button">Редактировать</button>
             <button id="delete-entry" class="button button-danger" type="button">Удалить запись</button>
@@ -151,12 +147,15 @@
             <p id="generator-message" class="message" role="status" hidden></p>
           </div>
         </details>
-        <div class="entry-images">
-          <label for="entry-images">Фотографии</label>
-          <input id="entry-images" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="image-hint image-message">
-          <small id="image-hint" class="hint">До 3 снимков в формате JPG, PNG или WebP. Каждый файл до 5 МБ.</small>
-          <p id="image-message" class="message" role="status" hidden></p>
-          <ul id="image-picker-list" class="image-picker-list"></ul>
+        <div class="avatar-field">
+          <label for="entry-avatar">Аватарка записи</label>
+          <div class="avatar-picker">
+            <span id="avatar-preview"></span>
+            <input id="entry-avatar" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-hint avatar-message">
+            <button id="remove-avatar" class="button button-small button-quiet" type="button" hidden>Убрать</button>
+          </div>
+          <small id="avatar-hint" class="hint">JPG, PNG или WebP до 5 МБ. Без изображения показываются инициалы сервиса.</small>
+          <p id="avatar-message" class="message" data-type="error" role="status" hidden></p>
         </div>
         <p id="editor-message" class="message" role="status" hidden></p>
         <div class="actions"><button id="save" class="button button-primary" type="submit">Сохранить запись</button>
@@ -165,13 +164,6 @@
     </section>
   </main>
 
-  <dialog id="image-viewer" aria-labelledby="image-viewer-title">
-    <div class="image-viewer-head">
-      <h2 id="image-viewer-title">Фотография</h2>
-      <form method="dialog"><button class="button button-quiet" type="submit" autofocus>Закрыть</button></form>
-    </div>
-    <img id="image-viewer-photo" alt="">
-  </dialog>
 
   <dialog id="password-dialog" aria-labelledby="password-title">
     <form id="password-form">
