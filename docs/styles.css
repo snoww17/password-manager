@@ -197,3 +197,25 @@ dialog p { margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.top-tools { display: flex; align-items: center; gap: 8px; }
+a.button { text-decoration: none; }
+.auth-about { margin-top: 12px; }
+.auth-about a { color: var(--muted); text-underline-offset: .2em; }
+.reference { max-width: 860px; overflow-wrap: anywhere; }
+.reference h2 { margin: 25px 0 11px; }
+.reference p { margin-top: 10px; }
+.reference .panel h2 { margin-top: 0; }
+.routes { margin-top: 12px; }
+.routes > div { padding: 11px 0; }
+.routes > div + div { border-top: 1px solid var(--line); }
+.routes dt { font-weight: 720; }
+.routes dd { margin-top: 4px; color: var(--muted); }
+.about-panel { margin-top: 18px; }
+
+@media (max-width: 380px) {
+  .top-inner { gap: 7px; }
+  .brand { gap: 6px; font-size: .85rem; }
+  .top-tools { gap: 5px; }
+  .top-tools .button-small { padding-inline: 8px; }
+}
