@@ -100,6 +100,7 @@ function show(screen) {
 
 function resetSession(info = '') {
   state.token = null;
+  delete document.body.dataset.unlocked;
   state.entries = null;
   state.entry = null;
   state.editing = null;
@@ -144,6 +145,7 @@ async function whileBusy(buttons, task) {
 
 async function openVault(username, token) {
   state.token = token;
+  document.body.dataset.unlocked = '';
   $('auth-form').reset();
   message('auth-message');
   message('global-message');
