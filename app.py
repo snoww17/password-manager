@@ -20,9 +20,10 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 
+from entry_images import EntryBodyLimit, image_aad, prepare_images
 from models import (
-    ALPHABETS, Credentials, EntryUpdate, EntryView, GenerateRequest, LoginView,
-    MasterPassword, NewEntry, PasswordView, UserView,
+    ALPHABETS, MAX_ENTRY_IMAGES, Credentials, EntryImageView, EntryUpdate, EntryView,
+    GenerateRequest, LoginView, MasterPassword, NewEntry, PasswordView, UserView,
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -79,10 +80,11 @@ async def lifespan(application: FastAPI):
 app = FastAPI(
     title="Менеджер паролей",
     description="API учебного проекта. Регистрация и вход, работа с личными записями и генерация паролей.",
-    version="1.1.0",
+    version="1.2.0",
     docs_url=None,
     lifespan=lifespan,
 )
+app.add_middleware(EntryBodyLimit)
 
 
 @app.middleware("http")
@@ -142,6 +144,22 @@ Cipher = Annotated[AESGCM, Depends(cipher)]
 def encrypt(key: AESGCM, owner: UUID, entry_id: UUID, password: str) -> bytes:
     nonce = secrets.token_bytes(12)
     return nonce + key.encrypt(nonce, password.encode("utf-8"), owner.bytes + entry_id.bytes)
+
+
+def save_images(db, entry_id: UUID, images, removed=()):
+    if removed:
+        db.execute("DELETE FROM entry_images WHERE entry_id = %s AND id = ANY(%s)", (entry_id, removed))
+    if images:
+        count = db.execute(
+            "SELECT count(*) AS total FROM entry_images WHERE entry_id = %s", (entry_id,)
+        ).fetchone()["total"]
+        if count + len(images) > MAX_ENTRY_IMAGES:
+            raise HTTPException(422, "В записи можно хранить до 3 изображений.")
+        with db.cursor() as cursor:
+            cursor.executemany(
+                "INSERT INTO entry_images (id, entry_id, name, image_ciphertext) VALUES (%s, %s, %s, %s)",
+                images,
+            )
 
 
 @app.get("/docs", include_in_schema=False)
@@ -227,12 +245,14 @@ def list_entries(user: UserId, q: Annotated[str, Query(max_length=160)] = "") ->
 def create_entry(body: NewEntry, user: UserId, key: Cipher) -> EntryView:
     entry_id = uuid4()
     blob = encrypt(key, user, entry_id, body.password.get_secret_value())
+    images = list(prepare_images(body.images, key, user, entry_id))
     with connect() as db:
         row = db.execute(
             f"""INSERT INTO entries (id, user_id, service, login, password_ciphertext)
             VALUES (%s, %s, %s, %s, %s) RETURNING {ENTRY_FIELDS}""",
             (entry_id, user, body.service, body.login, blob),
         ).fetchone()
+        save_images(db, entry_id, images)
     return EntryView(**row)
 
 
@@ -250,6 +270,7 @@ def entry_details(entry_id: UUID, user: UserId) -> EntryView:
 @app.put("/entries/{entry_id}", tags=["Записи"], summary="Обновить запись")
 def update_entry(entry_id: UUID, body: EntryUpdate, user: UserId, key: Cipher) -> EntryView:
     blob = encrypt(key, user, entry_id, body.password.get_secret_value()) if body.password else None
+    images = list(prepare_images(body.images, key, user, entry_id))
     with connect() as db:
         row = db.execute(
             f"""UPDATE entries SET service = %s, login = %s,
@@ -257,9 +278,46 @@ def update_entry(entry_id: UUID, body: EntryUpdate, user: UserId, key: Cipher) -
             WHERE id = %s AND user_id = %s RETURNING {ENTRY_FIELDS}""",
             (body.service, body.login, blob, entry_id, user),
         ).fetchone()
-    if row is None:
-        raise missing_entry()
+        if row is None:
+            raise missing_entry()
+        save_images(db, entry_id, images, body.remove_image_ids)
     return EntryView(**row)
+
+
+@app.get("/entries/{entry_id}/images", tags=["Записи"], summary="Получить список изображений записи")
+def list_entry_images(entry_id: UUID, user: UserId) -> list[EntryImageView]:
+    with connect() as db:
+        rows = db.execute(
+            """SELECT i.id, i.name FROM entries AS e
+            LEFT JOIN entry_images AS i ON i.entry_id = e.id
+            WHERE e.id = %s AND e.user_id = %s ORDER BY i.created_at, i.id""",
+            (entry_id, user),
+        ).fetchall()
+    if not rows:
+        raise missing_entry()
+    return [EntryImageView(**row) for row in rows if row["id"] is not None]
+
+
+@app.get(
+    "/entries/{entry_id}/images/{image_id}", tags=["Записи"], summary="Открыть изображение своей записи",
+    response_class=Response,
+    responses={200: {"content": {"image/webp": {"schema": {"type": "string", "format": "binary"}}}}},
+)
+def get_entry_image(entry_id: UUID, image_id: UUID, user: UserId, key: Cipher) -> Response:
+    with connect() as db:
+        row = db.execute(
+            """SELECT i.image_ciphertext FROM entry_images AS i JOIN entries AS e ON e.id = i.entry_id
+            WHERE e.id = %s AND e.user_id = %s AND i.id = %s""",
+            (entry_id, user, image_id),
+        ).fetchone()
+    if row is None:
+        raise HTTPException(404, "Изображение не найдено.")
+    blob = row["image_ciphertext"]
+    try:
+        body = key.decrypt(blob[:12], blob[12:], image_aad(user, entry_id, image_id))
+    except InvalidTag:
+        raise HTTPException(409, "Не удалось проверить целостность изображения.") from None
+    return Response(body, media_type="image/webp")
 
 
 @app.delete("/entries/{entry_id}", tags=["Записи"], status_code=204, summary="Удалить запись")

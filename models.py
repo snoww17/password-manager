@@ -9,6 +9,9 @@ Username = Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True
 ServiceName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 AccountName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
 CharacterGroup = Literal["lower", "upper", "digits", "symbols"]
+MAX_ENTRY_IMAGES = 3
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+MAX_ENCODED_IMAGE = 4 * ((MAX_IMAGE_BYTES + 2) // 3)
 ALPHABETS = {
     "lower": string.ascii_lowercase,
     "upper": string.ascii_uppercase,
@@ -29,16 +32,25 @@ class Credentials(MasterPassword):
     username: Username
 
 
+class EntryImageInput(RequestModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=255)]
+    media_type: Literal["image/jpeg", "image/png", "image/webp"]
+    data: str = Field(min_length=1, max_length=MAX_ENCODED_IMAGE, repr=False)
+
+
 class NewEntry(RequestModel):
     service: ServiceName
     login: AccountName
     password: SecretStr = Field(min_length=1, max_length=512)
+    images: list[EntryImageInput] = Field(default_factory=list, max_length=MAX_ENTRY_IMAGES)
 
 
 class EntryUpdate(RequestModel):
     service: ServiceName
     login: AccountName
     password: SecretStr | None = Field(default=None, min_length=1, max_length=512)
+    images: list[EntryImageInput] = Field(default_factory=list, max_length=MAX_ENTRY_IMAGES)
+    remove_image_ids: list[UUID] = Field(default_factory=list, max_length=MAX_ENTRY_IMAGES)
 
 
 class GenerateRequest(RequestModel):
@@ -70,6 +82,11 @@ class EntryView(BaseModel):
     login: str
     created_at: datetime
     updated_at: datetime
+
+
+class EntryImageView(BaseModel):
+    id: UUID
+    name: str
 
 
 class PasswordView(BaseModel):

@@ -1,8 +1,10 @@
 import json
 import os
 import unittest
+from base64 import b64encode
 from contextlib import ExitStack
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -10,6 +12,7 @@ from uuid import uuid4
 
 import psycopg
 from fastapi.testclient import TestClient
+from PIL import Image, PngImagePlugin
 
 from app import app
 
@@ -130,3 +133,82 @@ class VaultAPITest(unittest.TestCase):
         static = json.loads((Path(__file__).parent / "docs" / "openapi.json").read_text(encoding="utf-8"))
         self.assertEqual(static["paths"].keys(), app.openapi()["paths"].keys())
         self.assertEqual(static["paths"]["/entries/{entry_id}/password"].keys(), {"post"})
+
+    def test_create_and_view_private_images(self):
+        picture = self.image_payload()
+        created = self.client.post("/entries", headers=self.owner_headers, json={
+            "service": "Почта с вложением", "login": "student@example.test",
+            "password": self.entry_password, "images": [picture],
+        })
+        self.assertEqual(created.status_code, 201)
+        self.assertNotIn("images", created.json())
+        entry_url = f"/entries/{created.json()['id']}"
+        photos = self.client.get(f"{entry_url}/images", headers=self.owner_headers).json()
+        self.assertEqual(len(photos), 1)
+        self.assertEqual(photos[0]["name"], picture["name"])
+        image_url = f"{entry_url}/images/{photos[0]['id']}"
+        self.assertEqual(self.client.get(image_url).status_code, 401)
+        self.assertEqual(self.client.get(image_url, headers=self.other_headers).status_code, 404)
+        self.assertEqual(self.client.get(f"{entry_url}/images", headers=self.other_headers).status_code, 404)
+
+        image = self.client.get(image_url, headers=self.owner_headers)
+        self.assertEqual(image.status_code, 200)
+        self.assertEqual(image.headers["content-type"], "image/webp")
+        self.assertEqual(image.headers["cache-control"], "no-store")
+        self.assertEqual(image.headers["x-content-type-options"], "nosniff")
+        with Image.open(BytesIO(image.content)) as decoded:
+            self.assertEqual(decoded.size, (16, 12))
+            self.assertNotIn("comment", decoded.info)
+
+        with psycopg.connect(self.db_name) as db:
+            encrypted = db.execute(
+                "SELECT image_ciphertext FROM entry_images WHERE id = %s", (photos[0]["id"],)
+            ).fetchone()[0]
+            self.assertNotIn(image.content, encrypted)
+        self.assertEqual(self.client.delete(entry_url, headers=self.owner_headers).status_code, 204)
+        with psycopg.connect(self.db_name) as db:
+            self.assertIsNone(db.execute(
+                "SELECT id FROM entry_images WHERE id = %s", (photos[0]["id"],)
+            ).fetchone())
+
+    def test_image_changes_are_atomic_and_validate_format(self):
+        initial = self.client.put(self.entry_url, headers=self.owner_headers, json={
+            "service": "С тремя фотографиями", "login": "student@example.test",
+            "images": [self.image_payload(f"photo-{index}.png") for index in range(3)],
+        })
+        self.assertEqual(initial.status_code, 200)
+        list_url = f"{self.entry_url}/images"
+        stored = self.client.get(list_url, headers=self.owner_headers).json()
+        self.assertEqual(len(stored), 3)
+        change = {
+            "service": "Новая версия", "login": "student@example.test",
+            "remove_image_ids": [stored[0]["id"]],
+            "images": [self.image_payload("replacement.png")],
+        }
+        broken = {**change["images"][0], "media_type": "image/jpeg"}
+        invalid = self.client.put(self.entry_url, headers=self.owner_headers, json={
+            **change, "images": [broken],
+        })
+        self.assertEqual(invalid.status_code, 422)
+        too_many = self.client.put(self.entry_url, headers=self.owner_headers, json={
+            **change, "images": change["images"] * 2,
+        })
+        self.assertEqual(too_many.status_code, 422)
+        self.assertEqual(self.client.get(list_url, headers=self.owner_headers).json(), stored)
+        self.assertEqual(
+            self.client.get(self.entry_url, headers=self.owner_headers).json()["service"],
+            "С тремя фотографиями",
+        )
+        self.assertEqual(self.client.put(self.entry_url, headers=self.owner_headers, json=change).status_code, 200)
+        updated = self.client.get(list_url, headers=self.owner_headers).json()
+        self.assertEqual(len(updated), 3)
+        self.assertNotIn(stored[0]["id"], [image["id"] for image in updated])
+        self.assertIn("replacement.png", [image["name"] for image in updated])
+
+    @staticmethod
+    def image_payload(name="photo.png"):
+        metadata = PngImagePlugin.PngInfo()
+        metadata.add_text("comment", "sample metadata")
+        with Image.new("RGB", (16, 12), "orange") as picture, BytesIO() as raw:
+            picture.save(raw, "PNG", pnginfo=metadata)
+            return {"name": name, "media_type": "image/png", "data": b64encode(raw.getvalue()).decode()}
