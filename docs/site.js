@@ -47,6 +47,43 @@ if (designPage) {
   document.querySelector('nav a[href="design.html"]').setAttribute("aria-current","page");
 }
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+const cover = document.querySelector(".hero-art");
+if (cover) {
+  let frame = 0;
+  const clamp = value => Math.max(0, Math.min(1, value));
+
+  function paintScroll() {
+    frame = 0;
+    const bounds = cover.getBoundingClientRect();
+    const startTop = Math.min(bounds.top + window.scrollY, window.innerHeight * .74);
+    const progress = clamp((startTop - bounds.top) / Math.max(1, startTop + bounds.height * .32));
+    cover.style.setProperty("--light-x", (8 + 84 * progress).toFixed(2) + "%");
+  }
+
+  function schedulePaint() {
+    if (!frame) frame = requestAnimationFrame(paintScroll);
+  }
+
+  function syncMotion() {
+    if (reduced.matches) {
+      window.removeEventListener("scroll", schedulePaint);
+      window.removeEventListener("resize", schedulePaint);
+      window.removeEventListener("pageshow", schedulePaint);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      return;
+    }
+    window.addEventListener("scroll", schedulePaint, {passive: true});
+    window.addEventListener("resize", schedulePaint);
+    window.addEventListener("pageshow", schedulePaint);
+    schedulePaint();
+  }
+
+  reduced.addEventListener("change", syncMotion);
+  syncMotion();
+}
+
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {

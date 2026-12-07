@@ -42,8 +42,14 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
 .press:active { transform: translateY(2px) scale(.98) }
 .press.pulse { animation: click-feedback 250ms var(--ease) }
 @keyframes click-feedback { 30% { transform: translateY(2px) scale(.975) } }
-.hero-art { border: 1px solid var(--line); padding: 6px; background: var(--panel); border-radius: 5px }
+.hero-art { position: relative; border: 1px solid var(--line); padding: 6px; background: var(--panel); border-radius: 5px }
 .hero-art img { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; filter: saturate(.48); border-radius: 2px }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-art::after {
+    content: ""; position: absolute; inset: 6px; border-radius: 2px; pointer-events: none;
+    background: radial-gradient(ellipse 32% 150% at var(--light-x) 35%, transparent, #0002 38%, #0008 100%);
+  }
+}
 .facts { display: grid; grid-template-columns: 1fr 1.12fr 1fr; border-block: 1px solid var(--line); padding: 1.3rem 0 }
 .facts>div+div { border-left: 1px solid var(--line); padding-left: clamp(1rem,3vw,3rem) }
 dt { font-size: .76rem; letter-spacing: .1em; margin-bottom: .28rem }
