@@ -147,7 +147,7 @@ function setAuthMode(register) {
   $('auth-title').textContent = register ? 'Создание аккаунта' : 'Вход в хранилище';
   $('auth-description').textContent = register
     ? 'Придумайте имя пользователя и мастер-пароль.'
-    : demoMode ? 'Войдите под учебным аккаунтом.' : 'Введите имя пользователя и мастер-пароль.';
+    : demoMode ? 'Для входа используйте учебный аккаунт.' : 'Введите имя пользователя и мастер-пароль.';
   $('auth-submit').textContent = register ? 'Создать аккаунт' : 'Войти';
   $('auth-toggle').textContent = register ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт';
   $('auth-password').autocomplete = register ? 'new-password' : 'current-password';
@@ -219,7 +219,7 @@ function renderEntries() {
   const { listRequest, navigation } = state;
   const active = () => listRequest === state.listRequest && navigation === state.navigation;
   $('entries').replaceChildren(...entries.map((entry, index) => entryButton(entry, index, active)));
-  $('count').textContent = state.entries ? `Записей: ${entries.length}` : '';
+  $('count').textContent = state.entries ? `${query ? 'Найдено' : 'Записей'}: ${entries.length}` : '';
   $('empty').hidden = !state.entries || entries.length > 0;
   $('empty').textContent = query ? 'По вашему запросу ничего не найдено.' : 'Записей пока нет. Добавьте первую.';
 }
@@ -609,6 +609,12 @@ if (demoMode) {
   $('demo-notice').hidden = false;
   $('demo-credentials').hidden = false;
   $('auth-toggle').hidden = true;
+  $('fill-demo').addEventListener('click', () => {
+    $('auth-user').value = $('demo-login-name').textContent;
+    $('auth-password').value = $('demo-login-password').textContent;
+    message('auth-message');
+    $('auth-submit').focus();
+  });
   setAuthMode(false);
 } else {
   // The standalone API serves the vault at its root, on a separate port from the site.

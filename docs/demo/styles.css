@@ -61,15 +61,18 @@ main > section:not([hidden]) { animation: surface-in 240ms ease-out both; }
   to { opacity: 1; transform: none; }
 }
 .narrow { max-width: 800px; margin-inline: auto }
-.auth-screen { display: grid; grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr); align-items: center; gap: clamp(1.75rem,5.5vw,7rem); padding-block: clamp(.6rem,2.5vw,2.5rem) }
-.auth-panel { width: 100%; max-width: 29rem; padding: 0; background: transparent; border: 0 }
-.auth-panel h1 { margin-bottom: .65rem }
-.auth-art { margin: 0; border: 1px solid var(--line); background: var(--panel); padding: 6px; border-radius: 5px }
-.auth-art img { display: block; width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; border-radius: 2px }
+.auth-screen { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); align-items: stretch; border-block: 1px solid var(--line) }
+.auth-art { position: relative; isolation: isolate; display: flex; align-items: end; overflow: hidden; background: #252525; color: #faf8f3 }
+.auth-art img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 36% }
+.auth-art::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg,#101010f5,#101010b0 22%,transparent 67%) }
+.auth-art h1 { max-width: 13ch; margin: clamp(1.25rem,3.8vw,3.8rem); font-size: clamp(2.4rem,5.6vw,5.25rem); line-height: 1.02; text-wrap: balance }
+.auth-panel { width: min(100%,32rem); margin: auto; padding: clamp(1.6rem,3.6vw,3.5rem) clamp(1.2rem,4vw,4rem) }
 .auth-panel form { margin-top: 20px; }
-.auth-panel .button { width: 100%; margin-top: 10px; }
+.auth-panel form .button { width: 100%; margin-top: 10px; }
 .auth-panel form .button-primary { margin-top: 20px }
-.notice, .message { margin: 0 0 1rem; padding: .65rem 1rem; border-inline-start: 2px solid var(--accent); background: var(--panel); color: var(--paper); overflow-wrap: anywhere }
+.notice { display: flex; align-items: baseline; gap: .75rem; margin-bottom: 1.2rem; font-size: .86rem }
+.notice strong { font-weight: 600; color: var(--paper); padding-right: .75rem; border-right: 1px solid var(--field-line) }
+.message { margin: 0 0 1rem; padding: .65rem 1rem; border-inline-start: 2px solid var(--accent); background: var(--panel); color: var(--paper); overflow-wrap: anywhere }
 .notice, .message[data-type="loading"] { color: var(--muted) }
 .message[data-type="error"] { border-color: var(--danger); color: var(--danger) }
 form > .message { margin-top: 1rem }
@@ -96,17 +99,24 @@ input:autofill { color-scheme: inherit; }
 .hint { display: block; margin-top: 6px; font-size: .85rem; }
 .auth-panel label:not(:first-child) { margin-top: 14px; }
 
-.list-toolbar { display: grid; align-items: center; gap: 12px; margin-bottom: 12px; }
-.count { margin-top: 2px; font-size: .9rem; }
+.list-panel { border-block: 1px solid var(--field-line) }
+.list-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.25rem; padding-block: 1rem }
+.count { font: .85rem/1.5 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums }
+.search-field { position: relative; flex: 0 1 27rem; min-width: 0 }
+.search-field::before, .search-field::after { content: ""; position: absolute; pointer-events: none; color: var(--muted) }
+.search-field::before { width: .68rem; height: .68rem; top: .85rem; left: .85rem; border: 1.5px solid; border-radius: 50% }
+.search-field::after { width: .42rem; top: 1.7rem; left: 1.5rem; border-top: 1.5px solid; transform: rotate(45deg) }
+.search-field #search { padding-left: 2.45rem }
+.entry-columns { display: none }
 .entry-list { margin: 0; padding: 0; list-style: none; }
-.entry-list li + li { border-top: 1px solid var(--line); }
-.entry-button { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 11px; align-items: center; width: 100%; min-height: 66px; color: var(--ink); text-align: left; border: 0; border-radius: 8px; background: transparent; padding: 8px 4px; }
-.entry-button:hover { background: var(--base); }
+.entry-list li { border-top: 1px solid var(--line) }
+.entry-button { display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; gap: 12px; align-items: center; width: 100%; min-height: 68px; color: var(--ink); text-align: left; border: 0; background: transparent; padding: 8px 4px; }
+.entry-button:is(:hover, :focus-visible) { background: var(--panel) }
 .entry-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 4px; color: var(--paper); background: var(--base); font: 1.03rem var(--serif) }
 .entry-info { min-width: 0; }
 .entry-name, .entry-login { display: block; overflow-wrap: anywhere; }
-.entry-name { font-weight: 710; }
-.entry-login { color: var(--muted); font-size: .86rem; }
+.entry-name { font-weight: 600; }
+.entry-login { color: var(--muted); font: .86rem/1.55 ui-monospace, Consolas, monospace }
 .entry-arrow { font-size: 1.45rem; line-height: 1; color: var(--muted); padding: 0 4px; }
 .empty { padding: 17px 0 10px; }
 
@@ -130,8 +140,6 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .password-value { font-family: ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
 .password-actions { display: grid; gap: 8px; }
 #password-dialog label { margin-top: 15px; }
-#demo-credentials { margin-top: 16px; }
-#demo-credentials code { color: var(--ink); }
 dialog { width: min(calc(100% - 28px), 450px); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 20px; }
 dialog::backdrop { background: #000a; }
 dialog p { margin-top: 8px; }
@@ -143,9 +151,9 @@ dialog p { margin-top: 8px; }
 
   .page-head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; margin-bottom: 22px; }
   .panel { padding: 25px; }
-  .auth-panel { padding: 31px; }
-  .list-toolbar { grid-template-columns: minmax(0, 1fr) minmax(240px, 42%); }
-  .entry-button { padding-inline: 9px; gap: 14px; }
+  .entry-info, .entry-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: baseline; gap: 1.25rem }
+  .entry-columns { padding: .65rem 48px .65rem 68px; color: var(--muted); background: var(--panel); font-size: .83rem }
+  .entry-button { padding-inline: 16px }
   .actions, .password-actions { display: flex; flex-wrap: wrap; column-gap: 12px; }
   .field-grid { grid-template-columns: 1fr 1fr; }
   .generator-body .button { justify-self: start; }
@@ -199,8 +207,13 @@ a.button { text-decoration: none; }
   cursor: pointer;
 }
 
-.demo-login { margin-block: .25rem 1.4rem; display: grid; gap: .35rem; padding: .85rem 1rem; border-left: 2px solid var(--accent); background: var(--panel); color: var(--muted); font-size: .9rem }
-.demo-login strong { color: var(--paper); font-weight: 600 }
+.demo-login { margin-top: 1.5rem; padding-top: .35rem; border-top: 1px solid var(--line); font-size: .88rem }
+.demo-login-head, .demo-login dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .65rem }
+.demo-login-head { align-items: center }
+.demo-login-head strong { font-weight: 600 }
+.demo-login-head button { min-height: 44px; padding: .25rem 0; border: 0; background: none; color: var(--paper); text-decoration: underline; text-underline-offset: .25em }
+.demo-login-head button:hover { color: var(--accent) }
+.demo-login dt { color: var(--muted) }
 .demo-login code { user-select: all; overflow-wrap: anywhere }
 .top-tools { flex-wrap: wrap; justify-content: flex-end }
 .reference, .narrow { min-width: 0 }
@@ -226,10 +239,10 @@ input[type="file"] { max-width: 100% }
 @media (max-width: 750px) {
   .top-inner,main { width: calc(100% - 2.25rem) }
   .top-inner { min-height: 64px }
-  .auth-screen { grid-template-columns: 1fr; gap: 1.6rem }
-  .auth-panel { max-width: 34rem }
-  .auth-art { max-width: 34rem }
-  .auth-art img { aspect-ratio: 2.45; }
+  .auth-screen { grid-template-columns: 1fr }
+  .auth-panel { width: min(100%,32rem); padding: 1.4rem 0 }
+  .auth-art { min-height: clamp(10rem,29vw,14rem) }
+  .auth-art img { object-position: center 42% }
 }
 @media (max-width: 380px) {
   .top-inner { gap: .35rem; width: calc(100% - 1.5rem) }

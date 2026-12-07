@@ -45,18 +45,16 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <p id="demo-notice" class="notice" hidden>Демо. Используйте учебные данные. Записи сбрасываются при выходе и перезагрузке.</p>
+    <p id="demo-notice" class="notice" hidden><strong>Демо</strong> <span>Используйте учебные данные. Записи сбрасываются при выходе и перезагрузке.</span></p>
     <p id="global-message" class="message" role="status" hidden></p>
 
     <section id="auth" class="auth-screen" aria-labelledby="auth-title">
-      <div class="panel auth-panel">
+      <div class="auth-art">
+        <img src="../fingerprint.webp" width="1200" height="800" alt="">
         <h1 id="auth-title" tabindex="-1">Вход в хранилище</h1>
+      </div>
+      <div class="auth-panel">
         <p id="auth-description" class="muted">Введите имя пользователя и мастер-пароль.</p>
-        <div id="demo-credentials" class="demo-login" hidden>
-          <strong>Данные для входа в демо</strong>
-          <span>Логин · <code>demo</code></span>
-          <span>Мастер-пароль · <code>Demo-vault-2026!</code></span>
-        </div>
         <form id="auth-form" method="post" inert>
           <label for="auth-user">Имя пользователя</label>
           <input id="auth-user" name="username" autocomplete="username" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9_.\-]{3,40}" aria-describedby="user-hint">
@@ -68,36 +66,42 @@
           <button id="auth-submit" class="button button-primary" type="submit">Войти</button>
           <button id="auth-toggle" class="button button-quiet" type="button">Создать аккаунт</button>
         </form>
+        <div id="demo-credentials" class="demo-login" hidden>
+          <div class="demo-login-head">
+            <strong>Учебный аккаунт</strong>
+            <button id="fill-demo" type="button">Подставить данные</button>
+          </div>
+          <dl>
+            <div><dt>Логин</dt><dd><code id="demo-login-name">demo</code></dd></div>
+            <div><dt>Мастер-пароль</dt><dd><code id="demo-login-password">Demo-vault-2026!</code></dd></div>
+          </dl>
+        </div>
         <p class="auth-about"><a href="./about.html">О проекте</a></p>
         <noscript>Для работы приложения включите JavaScript.</noscript>
       </div>
-      <figure class="auth-art"><img src="../fingerprint.webp" width="1200" height="800" alt="Рельеф отпечатка пальца на графитовой поверхности"></figure>
     </section>
 
     <section id="vault" aria-labelledby="vault-title" hidden>
       <div class="page-head">
         <div>
           <h1 id="vault-title" tabindex="-1">Хранилище</h1>
-          <p class="muted">Сохранённые логины и пароли</p>
         </div>
         <div class="vault-actions">
           <button id="security-open" class="button button-outline" type="button" hidden>Безопасность</button>
           <button id="new-entry" class="button button-primary" type="button"><span class="plus" aria-hidden="true">+</span> Новая запись</button>
         </div>
       </div>
-      <div class="panel list-panel">
+      <div class="list-panel">
         <div class="list-toolbar">
-          <div>
-            <h2>Все записи</h2>
-            <p id="count" class="muted count" role="status"></p>
-          </div>
           <div class="search-field">
             <label for="search" class="sr-only">Поиск по сервису или логину</label>
             <input id="search" type="search" placeholder="Поиск по сервису или логину" maxlength="160" autocomplete="off">
           </div>
+          <p id="count" class="muted count" role="status"></p>
         </div>
         <p id="list-message" class="message" role="status" hidden></p>
         <button id="retry" class="button button-quiet" type="button" hidden>Повторить загрузку</button>
+        <div class="entry-columns" aria-hidden="true"><span>Сервис</span><span>Логин</span></div>
         <ul id="entries" class="entry-list" aria-label="Сохранённые записи"></ul>
         <p id="empty" class="empty muted" hidden></p>
       </div>
