@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Учебный менеджер паролей.">
+  <title>Менеджер паролей</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержимому</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#" id="home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path class="lock-shackle" d="M8 11V8a4 4 0 1 1 8 0v3"/>
+            <rect x="5" y="11" width="14" height="10" rx="2.5"/>
+            <path d="M12 15v2"/>
+          </svg>
+        </span>
+        Менеджер паролей
+      </a>
+      <div class="top-tools">
+        <a class="button button-small button-quiet" href="./api.html">API</a>
+        <div id="account" class="account" hidden>
+          <span id="username" class="account-name"></span>
+          <button id="logout" class="button button-small button-quiet" type="button">Выйти</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <p id="demo-notice" class="notice" hidden>Демо. Используйте учебные данные. Записи сбрасываются при выходе и перезагрузке.</p>
+    <p id="global-message" class="message" role="status" hidden></p>
+
+    <section id="auth" class="auth-screen" aria-labelledby="auth-title">
+      <div class="panel auth-panel">
+        <h1 id="auth-title" tabindex="-1">Вход в хранилище</h1>
+        <p id="auth-description" class="muted">Введите имя пользователя и мастер-пароль.</p>
+        <form id="auth-form">
+          <label for="auth-user">Имя пользователя</label>
+          <input id="auth-user" name="username" autocomplete="username" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9_.\-]{3,40}" aria-describedby="user-hint">
+          <small id="user-hint" class="hint" hidden>От 3 до 40 символов. Латинские буквы, цифры, точка, дефис и подчёркивание.</small>
+          <label for="auth-password">Мастер-пароль</label>
+          <input id="auth-password" name="master_password" type="password" autocomplete="current-password" required minlength="12" maxlength="128" aria-describedby="auth-hint">
+          <small id="auth-hint" class="hint" hidden>Минимум 12 символов.</small>
+          <p id="auth-message" class="message" role="status" hidden></p>
+          <button id="auth-submit" class="button button-primary" type="submit">Войти</button>
+          <button id="auth-toggle" class="button button-quiet" type="button">Создать аккаунт</button>
+        </form>
+        <p id="demo-credentials" class="hint" hidden>Логин <code>demo</code> · Мастер-пароль <code>Demo-vault-2026!</code></p>
+        <p class="auth-about"><a href="./about.html">О проекте</a></p>
+        <noscript>Для работы приложения включите JavaScript.</noscript>
+      </div>
+    </section>
+
+    <section id="vault" aria-labelledby="vault-title" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="vault-title" tabindex="-1">Хранилище</h1>
+          <p class="muted">Сохранённые логины и пароли</p>
+        </div>
+        <button id="new-entry" class="button button-primary" type="button"><span class="plus" aria-hidden="true">+</span> Новая запись</button>
+      </div>
+      <div class="panel list-panel">
+        <div class="list-toolbar">
+          <div>
+            <h2>Все записи</h2>
+            <p id="count" class="muted count" role="status"></p>
+          </div>
+          <div class="search-field">
+            <label for="search" class="sr-only">Поиск по сервису или логину</label>
+            <input id="search" type="search" placeholder="Поиск по сервису или логину" maxlength="160" autocomplete="off">
+          </div>
+        </div>
+        <p id="list-message" class="message" role="status" hidden></p>
+        <button id="retry" class="button button-quiet" type="button" hidden>Повторить загрузку</button>
+        <ul id="entries" class="entry-list" aria-label="Сохранённые записи"></ul>
+        <p id="empty" class="empty muted" hidden></p>
+      </div>
+    </section>
+
+    <section id="detail" class="narrow" aria-labelledby="detail-title" hidden>
+      <button class="button button-back" type="button" data-back><span aria-hidden="true">←</span> К списку</button>
+      <div class="page-head detail-head">
+        <span id="detail-avatar"></span>
+        <div><h1 id="detail-title" tabindex="-1">Запись</h1><p class="muted">Данные учётной записи</p></div>
+      </div>
+      <div class="panel card-panel">
+        <p id="detail-message" class="message" role="status" hidden></p>
+        <div id="detail-content" hidden>
+          <dl class="details">
+            <div><dt>Сервис</dt><dd id="detail-service"></dd></div>
+            <div><dt>Логин</dt><dd id="detail-login"></dd></div>
+            <div>
+              <dt>Пароль</dt>
+              <dd class="password-line">
+                <span id="password-mask" class="password-mask" aria-label="Пароль скрыт">••••••••••••</span>
+                <span id="password-value" class="password-value" hidden></span>
+                <div class="password-actions">
+                  <button id="show-password" class="button button-outline" type="button" aria-controls="password-value" aria-pressed="false">Показать пароль</button>
+                  <button id="copy-password" class="button button-outline" type="button">Копировать пароль</button>
+                </div>
+              </dd>
+            </div>
+          </dl>
+          <div class="actions detail-actions">
+            <button id="edit-entry" class="button button-primary" type="button">Редактировать</button>
+            <button id="delete-entry" class="button button-danger" type="button">Удалить запись</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="editor" class="narrow" aria-labelledby="editor-title" hidden>
+      <button id="editor-back" class="button button-back" type="button"><span aria-hidden="true">←</span> <span id="editor-back-label">К списку</span></button>
+      <div class="page-head"><div><h1 id="editor-title" tabindex="-1">Новая запись</h1><p class="muted">Данные для входа в сервис</p></div></div>
+      <form id="entry-form" class="panel card-panel" autocomplete="off">
+        <div class="field-grid">
+          <div><label for="service">Название сервиса</label><input id="service" name="service" required maxlength="100" placeholder="Например, Почта"></div>
+          <div><label for="login">Логин</label><input id="login" name="login" required maxlength="160" placeholder="name@example.com"></div>
+        </div>
+        <label for="entry-password">Пароль</label>
+        <div class="password-input">
+          <input id="entry-password" name="password" type="password" autocomplete="new-password" maxlength="512" required aria-describedby="entry-hint">
+          <button id="show-input" class="button button-quiet" type="button" aria-controls="entry-password" aria-pressed="false">Показать</button>
+        </div>
+        <small id="entry-hint" class="hint">Введите пароль или создайте его при помощи генератора.</small>
+        <details id="generator" class="generator">
+          <summary>Генератор паролей</summary>
+          <div class="generator-body">
+            <div><label for="length">Длина пароля</label><input type="number" id="length" value="16" min="8" max="128" step="1" inputmode="numeric"></div>
+            <fieldset>
+              <legend>Символы</legend>
+              <div class="checks">
+                <label><input type="checkbox" name="group" value="lower" checked> Строчные буквы</label>
+                <label><input type="checkbox" name="group" value="upper" checked> Заглавные буквы</label>
+                <label><input type="checkbox" name="group" value="digits" checked> Цифры</label>
+                <label><input type="checkbox" name="group" value="symbols" checked> Спецсимволы</label>
+              </div>
+            </fieldset>
+            <button id="generate" class="button button-outline" type="button">Сгенерировать пароль</button>
+            <p id="generator-message" class="message" role="status" hidden></p>
+          </div>
+        </details>
+        <div class="avatar-field">
+          <label for="entry-avatar">Аватарка записи</label>
+          <div class="avatar-picker">
+            <span id="avatar-preview"></span>
+            <input id="entry-avatar" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="avatar-hint avatar-message">
+            <button id="remove-avatar" class="button button-small button-quiet" type="button" hidden>Убрать</button>
+          </div>
+          <small id="avatar-hint" class="hint">JPG, PNG или WebP до 5 МБ. Без изображения показываются инициалы сервиса.</small>
+          <p id="avatar-message" class="message" data-type="error" role="status" hidden></p>
+        </div>
+        <p id="editor-message" class="message" role="status" hidden></p>
+        <div class="actions"><button id="save" class="button button-primary" type="submit">Сохранить запись</button>
+          <button id="cancel" class="button button-quiet" type="button">Отмена</button></div>
+      </form>
+    </section>
+  </main>
+
+
+  <dialog id="password-dialog" aria-labelledby="password-title">
+    <form id="password-form">
+      <h2 id="password-title">Подтвердите доступ</h2>
+      <label for="confirm-password">Мастер-пароль</label>
+      <input id="confirm-password" name="master_password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
+      <p id="password-message" class="message" role="status" hidden></p>
+      <div class="actions">
+        <button id="confirm-submit" class="button button-primary" type="submit">Подтвердить</button>
+        <button id="confirm-cancel" class="button button-quiet" type="button">Отмена</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form method="dialog">
+      <h2 id="delete-title">Удалить запись?</h2>
+      <p class="muted">Сохранённый логин и пароль будут удалены из хранилища.</p>
+      <div class="actions">
+        <button class="button button-quiet" value="cancel" autofocus>Отмена</button>
+        <button class="button button-danger-solid" value="delete">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,7 @@
+[
+  {"id": 1, "service": "Почта", "login": "alex@example.com"},
+  {"id": 2, "service": "Учебный портал", "login": "student.demo"},
+  {"id": 3, "service": "Облачное хранилище", "login": "files@example.com"},
+  {"id": 4, "service": "Доска задач", "login": "team.demo"},
+  {"id": 5, "service": "Форум", "login": "reader.demo"}
+]

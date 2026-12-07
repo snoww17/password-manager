@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>API менеджера паролей</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="reference">
+    <a class="button button-back" href="./">← К приложению</a>
+    <h1>API менеджера паролей</h1>
+    <p>Локальный сервер принимает JSON на <code>http://127.0.0.1:8080</code>. На GitHub Pages можно открыть описание и скачать схему.</p>
+    <div class="actions">
+      <a class="button button-primary" href="http://127.0.0.1:8080/docs">Локальный Swagger</a>
+      <a class="button button-outline" href="./openapi.json" download>Скачать OpenAPI</a>
+    </div>
+
+    <h2>Маршруты</h2>
+    <dl class="routes panel">
+      <div><dt><code>GET /health</code></dt><dd>Проверить подключение к PostgreSQL.</dd></div>
+      <div><dt><code>POST /auth/register</code></dt><dd>Создать аккаунт, передав <code>username</code> и <code>master_password</code>.</dd></div>
+      <div><dt><code>POST /auth/login</code></dt><dd>Получить <code>access_token</code> на один час с теми же полями.</dd></div>
+      <div><dt><code>POST /auth/logout</code></dt><dd>Завершить текущую сессию.</dd></div>
+      <div><dt><code>GET /entries?q=почта</code></dt><dd>Получить свои записи. Параметр <code>q</code> необязателен.</dd></div>
+      <div><dt><code>POST /entries</code></dt><dd>Сохранить запись с полями <code>service</code>, <code>login</code> и <code>password</code>. Необязательный массив <code>images</code> добавляет фотографии.</dd></div>
+      <div><dt><code>GET /entries/{id}</code></dt><dd>Получить свою запись без пароля.</dd></div>
+      <div><dt><code>PUT /entries/{id}</code></dt><dd>Обновить сервис и логин. Если поле <code>password</code> пропущено, пароль сохраняется. Массив <code>images</code> добавляет фотографии, <code>remove_image_ids</code> удаляет выбранные вложения по UUID.</dd></div>
+      <div><dt><code>GET /entries/{id}/images</code></dt><dd>Получить UUID и названия фотографий своей записи.</dd></div>
+      <div><dt><code>GET /entries/{id}/images/{image_id}</code></dt><dd>Получить изображение в формате WebP. Запрос требует токен владельца.</dd></div>
+      <div><dt><code>DELETE /entries/{id}</code></dt><dd>Удалить свою запись.</dd></div>
+      <div><dt><code>POST /entries/{id}/password</code></dt><dd>Получить пароль своей записи. В теле запроса укажите <code>master_password</code>.</dd></div>
+      <div><dt><code>POST /passwords/generate</code></dt><dd>Передать длину <code>length</code> от 8 до 128 и массив <code>groups</code> из <code>lower</code>, <code>upper</code>, <code>digits</code>, <code>symbols</code>.</dd></div>
+    </dl>
+
+    <h2>Аватарка записи</h2>
+    <p>Передайте объект <code>avatar</code> при создании или обновлении записи. Укажите <code>null</code> при обновлении, чтобы убрать аватарку. Если поле пропущено, текущая аватарка сохранится. Поле <code>has_avatar</code> показывает, есть ли она у записи.</p>
+    <p><code>GET /entries/{id}/avatar</code> возвращает WebP владельцу записи. Формат поля <code>avatar</code> совпадает с форматом файла вложения ниже.</p>
+
+    <h2>Вложения через API</h2>
+    <p>Поля файла в массиве <code>images</code> — <code>name</code>, <code>media_type</code> и <code>data</code> в Base64 без префикса. Поддерживаются JPEG, PNG и WebP. В записи может быть до трёх фотографий по 5 МБ и до 25 мегапикселей каждая.</p>
+
+    <h2>Доступ к паролю</h2>
+    <p>Для операций с хранилищем передайте токен в заголовке <code>Authorization: Bearer &lt;token&gt;</code>. Список и карточка возвращают только сведения о записи. Когда пользователь просит показать или скопировать пароль, сервер проверяет сессию, владельца записи и мастер-пароль.</p>
+    <dl class="routes panel">
+      <div><dt><code>401</code></dt><dd>Нет действующей сессии.</dd></div>
+      <div><dt><code>403</code></dt><dd>Неверный мастер-пароль.</dd></div>
+      <div><dt><code>404</code></dt><dd>Запись отсутствует или принадлежит другому аккаунту.</dd></div>
+      <div><dt><code>422</code></dt><dd>Ошибка в полях запроса.</dd></div>
+    </dl>
+  </main>
+</body>
+</html>
