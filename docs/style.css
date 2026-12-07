@@ -190,3 +190,5 @@ html:not([data-edition="pages"]) [data-public-contact],
 html:not([data-edition="full"]) [data-vault-link],
 html[data-edition="full"] [data-install-link] { display: none }
 .offer .account-links { flex-wrap: wrap; gap: .5rem 1rem }
+.contact-options { display: grid; align-content: start; gap: 1.25rem; min-width: 0 }
+.contact-options > a { justify-self: start }
