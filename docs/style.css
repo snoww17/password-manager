@@ -33,11 +33,11 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
 .hero-sub { font: italic clamp(1.65rem,2.45vw,2.55rem)/1.2 var(--serif); color: var(--accent); letter-spacing: -.035em }
 .intro, .lead, .project-text p, .contact-copy>p:not(.kicker) { color: var(--muted); line-height: 1.7; max-width: 60ch }
 .intro { margin: clamp(1.4rem,2.3vw,2rem) 0; max-width: 42ch; font-size: 1.07rem }
-.actions,.lab-index { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem }
-.button, .window-action { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border: 1px solid var(--line); border-radius: 4px; background: transparent; padding: .7rem 1.12rem; font-size: .94rem; min-height: 45px; font-weight: 600; line-height: 1.3 }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border: 1px solid var(--line); border-radius: 4px; background: transparent; padding: .7rem 1.12rem; font-size: .94rem; min-height: 45px; font-weight: 600; line-height: 1.3 }
 .primary { color: var(--deep); background: var(--paper); border-color: var(--paper) }
 .primary:hover { background: var(--accent); border-color: var(--accent) }
-.quiet:hover,.window-action:hover { background: var(--panel); border-color: var(--accent) }
+.quiet:hover { background: var(--panel); border-color: var(--accent) }
 .press { transition: transform 140ms var(--ease), background-color 140ms, border-color 140ms }
 .press:active { transform: translateY(2px) scale(.98) }
 .press.pulse { animation: click-feedback 250ms var(--ease) }
@@ -71,9 +71,9 @@ h2,.lab-intro h1 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; let
 .fold>div { overflow: hidden; min-height: 0 }
 .fold p { padding-bottom: 1rem; color: var(--muted); max-width: 56ch }
 .offer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem }
-.offer,.window { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: clamp(1.15rem,2.35vw,2rem); display: flex; flex-direction: column; min-width: 0 }
+.offer { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: clamp(1.15rem,2.35vw,2rem); display: flex; flex-direction: column; min-width: 0 }
 .offer h3 { margin: .65rem 0; font-size: 2rem; line-height: 1.2; letter-spacing: -.04em }
-.offer>p:not(.kicker),.window>p { color: var(--muted); line-height: 1.65 }
+.offer>p:not(.kicker) { color: var(--muted); line-height: 1.65 }
 .offer>div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: 1.6rem }
 .offer strong { font-weight: 500 }
 .contact-form { display: grid; gap: .5rem; min-width: 0 }
@@ -82,14 +82,13 @@ h2,.lab-intro h1 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; let
 .contact-form textarea { resize: vertical; min-height: 6rem }
 .contact-form input { margin-bottom: .5rem }
 ::placeholder { color: var(--muted); opacity: .8 }
-.form-hint,.form-status,.applied,.window-status { color: var(--muted); font-size: .88rem }
+.form-hint,.form-status,.applied { color: var(--muted); font-size: .88rem }
 .contact-form button { justify-self: start; margin-top: .55rem }
 .contact-form button:disabled { opacity: .7; cursor: wait }
 .form-status:not(:empty) { padding: .7rem 0 }
 .foot-inner { color: var(--muted); border-top: 1px solid var(--line); min-height: 94px; font-size: .9rem }
 .foot-inner .brand { color: var(--paper) } .foot-inner .text-link { margin-left: auto }
 .lab-intro { padding: clamp(3rem,5vw,5rem) 0 2.5rem; border-bottom: 1px solid var(--line) }
-.lab-index { gap: 1.25rem; margin-top: 1rem }
 .lab-intro h1 { font-size: clamp(2.65rem,5.3vw,5rem) }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0 }
 legend { padding: 0; margin-bottom: .75rem }
@@ -106,22 +105,6 @@ legend { padding: 0; margin-bottom: .75rem }
 .palette em { display: block; font-size: .78rem; color: var(--muted); font-style: normal; margin-top: .2rem }
 
 .applied { margin: 1rem 0 .3rem }
-.windows { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem }
-.window { padding: clamp(1rem,1.65vw,1.5rem) }
-.window header { display: flex; align-items: center; gap: .7rem }
-.window header svg { color: var(--accent) }
-.window h3 { font-size: 1.55rem; line-height: 1.2 }
-.stage { display: grid; place-items: center; background: var(--deep); border: 1px solid var(--line); border-radius: 4px; min-height: 137px; margin: 1rem 0; padding: .7rem }
-.mini-scroll { width: 94%; max-width: 16rem; height: 106px; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--accent) var(--panel); scrollbar-width: thin }
-.mini-row { display: flex; align-items: center; min-height: 39px; gap: .6rem; padding: .4rem .7rem; font-size: .88rem; border-bottom: 1px solid var(--line) }
-.mini-row i { width: 10px; height: 13px; border: 1px solid var(--accent); border-radius: 2px }
-.window>p { font-size: .96rem; margin-bottom: 1rem }
-.window-action,.window-status { align-self: flex-start; margin-top: auto }
-.window-action { font-size: .88rem; min-height: 39px; padding: .5rem .7rem }
-.window-status { padding: .5rem 0 }
-.mini-detail { width: 96%; max-width: 17rem; border: 1px solid var(--line); border-radius: 3px; padding: 0 .6rem; background: var(--panel) }
-.mini-detail button { min-height: 44px; font-size: .88rem }
-.mini-detail p { font-size: .85rem; padding-bottom: .65rem }
 .arrive { animation: enter-section 520ms var(--ease) both }
 @keyframes enter-section { from { opacity: 0; transform: translateY(13px) } to { opacity: 1; transform: translateY(0) } }
 @media(max-width: 900px) {
@@ -131,7 +114,6 @@ legend { padding: 0; margin-bottom: .75rem }
   .code-link span { display: none }
   .code-link { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: .5rem }
   .hero { gap: 1.5rem }
-  .windows { gap: .6rem }
 }
 @media(min-width: 741px) and (max-width: 980px) {
   .head-inner { display: grid; grid-template-columns: minmax(0,1fr) auto 64px; gap: 0 .8rem; padding-top: .5rem }
@@ -153,9 +135,6 @@ legend { padding: 0; margin-bottom: .75rem }
   .facts { grid-template-columns: 1fr 1fr; row-gap: 1rem }
   .facts>div:last-child { border: none; padding-left: 0 }
   .project-grid,.contact { grid-template-columns: 1fr; gap: 1.5rem }
-  .windows { grid-template-columns: 1fr }
-  .window { padding: 1.2rem }
-  .stage { min-height: 140px }
   .palette-grid { grid-template-columns: repeat(3,minmax(0,1fr)) }
   .foot-inner { flex-wrap: wrap; gap: .6rem 1rem; padding-block: 1.25rem }
 }

@@ -48,17 +48,13 @@ if (designPage) {
 }
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 if ("IntersectionObserver" in window) {
-  function observeEntrance(className, root = null) {
-    const observer = new IntersectionObserver(entries => {
-      for (const {target, isIntersecting} of entries) {
-        target.classList.toggle("arrive", isIntersecting && !reduced.matches);
-        if (isIntersecting && !root) observer.unobserve(target);
-      }
-    }, {root, threshold: .12});
-    document.querySelectorAll(className).forEach(node => observer.observe(node));
-  }
-  observeEntrance(".enter");
-  if (designPage) observeEntrance(".mini-row",document.querySelector(".mini-scroll"));
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      target.classList.toggle("arrive", isIntersecting && !reduced.matches);
+      if (isIntersecting) observer.unobserve(target);
+    }
+  }, {threshold: .12});
+  document.querySelectorAll(".enter").forEach(node => observer.observe(node));
 }
 document.querySelectorAll(".detail-toggle").forEach(button => {
   button.addEventListener("click", () => {
@@ -67,7 +63,6 @@ document.querySelectorAll(".detail-toggle").forEach(button => {
     button.setAttribute("aria-expanded", String(open));
     panel.inert = !open;
     panel.classList.toggle("open", open);
-    if (panel.id === "mini-info") document.getElementById("fold-status").textContent = open ? "Карточка раскрыта" : "Карточка свёрнута";
   });
 });
 document.addEventListener("click", event => {
@@ -77,20 +72,6 @@ document.addEventListener("click", event => {
   void button.offsetWidth;
   button.classList.add("pulse");
 });
-if (designPage) {
-  const list = document.querySelector(".mini-scroll");
-  let replay;
-  document.getElementById("scroll-play").addEventListener("click", () => {
-    clearTimeout(replay);
-    list.scrollTo({top:0, behavior:"instant"});
-    replay = setTimeout(() => list.scrollTo({top:list.scrollHeight, behavior:reduced.matches ? "instant" : "smooth"}), reduced.matches ? 0 : 350);
-  });
-  let count = 0;
-  document.getElementById("press-test").addEventListener("click", () => {
-    count++;
-    document.getElementById("press-status").textContent = "Нажатий зарегистрировано · " + count;
-  });
-}
 const form = document.querySelector(".contact-form");
 if (form) {
   let attempt;

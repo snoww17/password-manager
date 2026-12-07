@@ -18,11 +18,7 @@
   <symbol id="i-mark" viewBox="0 0 32 32"><path d="M3 9h9l3 3h14v14H3zM6 5h9l3 3h8M9 17h13M9 21h8"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></symbol>
-  <symbol id="i-press" viewBox="0 0 24 24"><path d="M5 3l14 9-7 1-3 7z"/></symbol>
-  <symbol id="i-open" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
-  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
 </svg>
 <header class="masthead">
@@ -40,36 +36,18 @@
     </button>
   </div>
 </header>
-<main id="main" class="lab"><div class="wrap"><div class="lab-intro"><p class="kicker ruled">Дизайн проекта</p><h1>Варианты оформления</h1><p class="lead">Выберите палитру SnowWard и попробуйте три анимации интерфейса.</p><div class="lab-index"><a class="text-link" href="#design">Палитры</a><a class="text-link" href="#motion">Три анимации</a></div></div>    <section class="section" id="design" aria-labelledby="design-title">
+<main id="main" class="lab">
+  <div class="wrap">
+    <div class="lab-intro">
+      <p class="kicker ruled">Дизайн проекта</p>
+      <h1>Варианты оформления</h1>
+      <p class="lead">Выберите палитру для светлой и тёмной тем.</p>
+    </div>
+    <section class="section" id="design" aria-labelledby="design-title">
       <div class="section-head enter"><p class="kicker ruled">Оформление</p><h2 id="design-title">Цветовая палитра</h2><p class="lead">Выбранные оттенки применяются на обеих страницах визитки.</p></div>
       <fieldset><legend>Палитра</legend><div class="palette-grid" id="palettes"></div></fieldset>
       <p class="applied" aria-live="polite" id="applied"></p>
       <a class="text-link" href="index.html#top">Посмотреть на первом экране</a>
-    </section>
-    <section class="section" id="motion" aria-labelledby="motion-title">
-      <div class="section-head enter"><p class="kicker ruled">Анимации</p><h2 id="motion-title">Интерфейс в движении</h2><p class="lead"></p></div>
-      <div class="windows">
-        <article class="window enter">
-          <header><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><h3>Прокрутка</h3></header>
-          <div class="stage scroll-stage"><div class="mini-scroll" tabindex="0" role="region" aria-label="Демонстрация появления строк при прокрутке">
-            <div class="mini-row"><i></i>Рабочая почта</div><div class="mini-row"><i></i>Календарь</div><div class="mini-row"><i></i>Архив</div><div class="mini-row"><i></i>Заметки</div><div class="mini-row"><i></i>Библиотека</div><div class="mini-row"><i></i>Облако</div>
-          </div></div>
-          <p>Прокрутите список, чтобы увидеть появление записей.</p>
-          <button type="button" class="window-action press" id="scroll-play"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Показать прокрутку</button>
-        </article>
-        <article class="window enter">
-          <header><svg class="icon" aria-hidden="true"><use href="#i-press"/></svg><h3>Нажатие</h3></header>
-          <div class="stage"><button class="button primary press sample-button" id="press-test"><svg class="icon" aria-hidden="true"><use href="#i-press"/></svg>Нажмите</button></div>
-          <p>Нажмите и удерживайте кнопку, затем отпустите.</p>
-          <span class="window-status" role="status" id="press-status">Ожидает нажатия</span>
-        </article>
-        <article class="window enter">
-          <header><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg><h3>Раскрытие</h3></header>
-          <div class="stage"><div class="mini-detail detail"><button class="detail-toggle press" aria-expanded="false" aria-controls="mini-info"><span>Карточка сервиса</span><span class="plus" aria-hidden="true"></span></button><div class="fold" id="mini-info" inert><div><p>Сервис · Логин · Пароль</p></div></div></div></div>
-          <p>Нажмите на заголовок, чтобы открыть или свернуть карточку.</p>
-          <span class="window-status" id="fold-status" role="status">Карточка свёрнута</span>
-        </article>
-      </div>
     </section>
   </div>
 </main>
