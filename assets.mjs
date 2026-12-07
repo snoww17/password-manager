@@ -7,7 +7,7 @@ const mime = {
   ".js":"text/javascript; charset=utf-8", ".json":"application/json", ".webp":"image/webp"
 };
 const entries = [];
-for (const prefix of ["","demo/"]) {
+for (const prefix of ["","demo/","classic/"]) {
   for (const file of readdirSync(new URL(prefix,publicRoot),{withFileTypes:true})) {
     const type = mime[extname(file.name)];
     if (!file.isFile() || !type || file.name.startsWith(".")) continue;

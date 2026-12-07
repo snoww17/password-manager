@@ -237,3 +237,5 @@ a.button { text-decoration: none; }
   background: #3a414c;
   cursor: pointer;
 }
+.version-link { margin: 0 0 12px; }
+.version-link a { color: var(--ink); text-underline-offset: .2em; }

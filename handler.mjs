@@ -45,7 +45,7 @@ export function makeHandler(assets) {
       return receiveInquiry(request,env.DB);
     }
     if (!["GET","HEAD"].includes(request.method)) return new Response(null,{status:405,headers:{Allow:"GET, HEAD"}});
-    if (path === "/demo") return Response.redirect(new URL("/demo/",request.url),308);
+    if (path === "/demo" || path === "/classic") return Response.redirect(new URL(path + "/",request.url),308);
     const name = path.endsWith("/") ? path + "index.html" : path;
     const file = Object.hasOwn(assets,name) ? assets[name] : null;
     if (!file) return new Response("Страница не найдена",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8"}});
