@@ -19,11 +19,10 @@ button { cursor: pointer; color: inherit }
 nav a,.code-link { font-size: .91rem; font-weight: 500; color: var(--muted) }
 nav a { padding-block: .6rem; border-bottom: 1px solid transparent }
 nav a:hover, nav a[aria-current="page"] { color: var(--paper); border-bottom-color: var(--accent) }
-.design-short { display: none }
 .code-link { display: inline-flex; align-items: center; gap: .5rem; border-left: 1px solid var(--line); padding-left: 2rem }
 .code-link:hover { color: var(--paper) }
 .hero { display: grid; grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr); align-items: center; gap: clamp(2rem,4vw,5rem); padding: clamp(3rem,5vw,5rem) 0 }
-.kicker, dt, legend { margin: 0; font-size: .8rem; letter-spacing: .13em; text-transform: uppercase; font-weight: 600; color: var(--accent) }
+.kicker, dt { margin: 0; font-size: .8rem; letter-spacing: .13em; text-transform: uppercase; font-weight: 600; color: var(--accent) }
 .ruled { display: flex; align-items: center; gap: .75rem }
 .ruled::before { content: ""; width: 29px; height: 1px; background: var(--accent) }
 h1,h2,h3,p,figure,dl,dd { margin: 0 }
@@ -31,7 +30,7 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
 .hero h1 { font-size: clamp(4rem,7.15vw,7.45rem); line-height: 1.05; letter-spacing: -.066em; margin: 1rem 0 .28rem; overflow-wrap: anywhere }
 
 .hero-sub { font: italic clamp(1.65rem,2.45vw,2.55rem)/1.2 var(--serif); color: var(--accent); letter-spacing: -.035em }
-.intro, .lead, .project-text p, .contact-copy p { color: var(--muted); line-height: 1.7; max-width: 60ch }
+.intro, .project-text p, .contact-copy p { color: var(--muted); line-height: 1.7; max-width: 60ch }
 .intro { margin: clamp(1.4rem,2.3vw,2rem) 0; max-width: 42ch; font-size: 1.07rem }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border: 1px solid var(--line); border-radius: 4px; background: transparent; padding: .7rem 1.12rem; font-size: .94rem; min-height: 45px; font-weight: 600; line-height: 1.3 }
@@ -57,8 +56,7 @@ dd { font-size: 1.02rem; font-weight: 500 } dd span { color: var(--muted); font-
 .section { padding: clamp(3rem,5vw,5.2rem) 0; border-bottom: 1px solid var(--line) }
 .section:last-child { border-bottom: none }
 .section-head { margin-bottom: 1.85rem }
-h2,.lab-intro h1 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; letter-spacing: -.048em; margin: .7rem 0 0 }
-.lead { margin-top: .8rem; max-width: 65ch }
+h2 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; letter-spacing: -.048em; margin: .7rem 0 0 }
 .project-grid,.contact { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: clamp(2rem,7vw,7rem) }
 .project-grid { grid-template-areas: "copy sample" "details sample"; row-gap: 1.5rem }
 .project-text { grid-area: copy }
@@ -106,29 +104,12 @@ h2,.lab-intro h1 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; let
 .contact-form textarea { resize: vertical; min-height: 6rem }
 .contact-form input { margin-bottom: .5rem }
 ::placeholder { color: var(--muted); opacity: .8 }
-.form-hint,.form-status,.applied { color: var(--muted); font-size: .88rem }
+.form-hint,.form-status { color: var(--muted); font-size: .88rem }
 .contact-form button { justify-self: start; margin-top: .55rem }
 .contact-form button:disabled { opacity: .7; cursor: wait }
 .form-status:not(:empty) { padding: .7rem 0 }
 .foot-inner { color: var(--muted); border-top: 1px solid var(--line); min-height: 94px; font-size: .9rem }
 .foot-inner .brand { color: var(--paper) } .foot-inner .text-link { margin-left: auto }
-.lab-intro { padding: clamp(3rem,5vw,5rem) 0 2.5rem; border-bottom: 1px solid var(--line) }
-.lab-intro h1 { font-size: clamp(2.65rem,5.3vw,5rem) }
-fieldset { margin: 0; padding: 0; border: 0; min-width: 0 }
-legend { padding: 0; margin-bottom: .75rem }
-.palette-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .7rem }
-.palette { position: relative; display: block; cursor: pointer; min-width: 0 }
-.choice-input { position: absolute; top: 10px; left: 10px; opacity: 0; width: 1px; height: 1px }
-.palette-inner { display: block; padding: .8rem; border: 1px solid var(--line); border-radius: 4px; font-size: .93rem }
-.palette-inner { height: 100% }
-.palette:hover .palette-inner { border-color: var(--accent) }
-.choice-input:checked+span { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--panel) }
-.choice-input:focus-visible+span { outline: 2px solid var(--paper); outline-offset: 3px }
-.swatches { display: flex; border: 1px solid var(--line); border-radius: 2px; overflow: hidden; height: 34px; margin-bottom: .6rem }
-.swatches i { flex: 1 }
-.palette em { display: block; font-size: .78rem; color: var(--muted); font-style: normal; margin-top: .2rem }
-
-.applied { margin: 1rem 0 .3rem }
 .arrive { animation: enter-section 520ms var(--ease) both }
 @keyframes enter-section { from { opacity: 0; transform: translateY(13px) } to { opacity: 1; transform: translateY(0) } }
 @media(max-width: 900px) {
@@ -161,7 +142,6 @@ legend { padding: 0; margin-bottom: .75rem }
   .project-grid,.contact { grid-template-columns: 1fr }
   .project-grid { grid-template-areas: "copy" "sample" "details"; gap: 1.5rem }
   .contact-write { grid-area: auto; justify-self: center }
-  .palette-grid { grid-template-columns: repeat(3,minmax(0,1fr)) }
   .foot-inner { flex-wrap: wrap; gap: .6rem 1rem; padding-block: 1.25rem }
 }
 @media(max-width: 490px) {
@@ -173,8 +153,6 @@ legend { padding: 0; margin-bottom: .75rem }
   .head-inner .mode-switch { margin: 0 }
   .head-inner nav { grid-row: 2; grid-column: 1 / -1; margin: 0; justify-content: space-between; gap: .4rem }
   .head-inner nav a { font-size: .85rem }
-  .design-long { display: none }
-  .design-short { display: inline }
   .facts { grid-template-columns: 1fr; gap: .65rem }
   .facts>div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .6rem }
   .facts>div+div { border: none; padding-left: 0 }
@@ -182,8 +160,7 @@ legend { padding: 0; margin-bottom: .75rem }
   .facts dd { font-size: .92rem }
   .actions { gap: .55rem }
   .actions .button { font-size: .87rem; padding-inline: .75rem }
-  .offer-grid,.palette-grid { grid-template-columns: 1fr }
-  .palette-grid { grid-template-columns: 1fr 1fr }
+  .offer-grid { grid-template-columns: 1fr }
   .foot-inner .text-link { margin-left: 0 }
 }
 @media(prefers-reduced-motion: reduce) {
