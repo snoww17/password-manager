@@ -47,26 +47,26 @@
       <a class="text-link" href="index.html#top">Посмотреть на первом экране</a>
     </section>
     <section class="section" id="motion" aria-labelledby="motion-title">
-      <div class="section-head enter"><p class="kicker ruled">Анимации</p><h2 id="motion-title">Интерфейс в движении</h2><p class="lead">Три взаимодействия, которые использует эта визитка. Каждое можно попробовать отдельно.</p></div>
+      <div class="section-head enter"><p class="kicker ruled">Анимации</p><h2 id="motion-title">Интерфейс в движении</h2><p class="lead"></p></div>
       <div class="windows">
         <article class="window enter">
           <header><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><h3>Прокрутка</h3></header>
           <div class="stage scroll-stage"><div class="mini-scroll" tabindex="0" role="region" aria-label="Демонстрация появления строк при прокрутке">
             <div class="mini-row"><i></i>Рабочая почта</div><div class="mini-row"><i></i>Календарь</div><div class="mini-row"><i></i>Архив</div><div class="mini-row"><i></i>Заметки</div><div class="mini-row"><i></i>Библиотека</div><div class="mini-row"><i></i>Облако</div>
           </div></div>
-          <p>Разделы плавно появляются при прокрутке. Пролистайте миниатюру или запустите пример.</p>
+          <p>Прокрутите список, чтобы увидеть появление записей.</p>
           <button type="button" class="window-action press" id="scroll-play"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Показать прокрутку</button>
         </article>
         <article class="window enter">
           <header><svg class="icon" aria-hidden="true"><use href="#i-press"/></svg><h3>Нажатие</h3></header>
           <div class="stage"><button class="button primary press sample-button" id="press-test"><svg class="icon" aria-hidden="true"><use href="#i-press"/></svg>Нажмите</button></div>
-          <p>При нажатии кнопка слегка уходит вглубь, затем возвращается. Так же реагируют кнопки визитки.</p>
+          <p>Нажмите и удерживайте кнопку, затем отпустите.</p>
           <span class="window-status" role="status" id="press-status">Ожидает нажатия</span>
         </article>
         <article class="window enter">
           <header><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg><h3>Раскрытие</h3></header>
-          <div class="stage"><div class="mini-detail detail"><button class="detail-toggle press" aria-expanded="false" aria-controls="mini-info"><span>Карточка сервиса</span><span class="plus" aria-hidden="true"></span></button><div class="fold" id="mini-info" inert><div><p>Логин · Адрес · Пароль</p></div></div></div></div>
-          <p>Нажмите на карточку, чтобы раскрыть её содержимое. Так открываются и пояснения о проекте.</p>
+          <div class="stage"><div class="mini-detail detail"><button class="detail-toggle press" aria-expanded="false" aria-controls="mini-info"><span>Карточка сервиса</span><span class="plus" aria-hidden="true"></span></button><div class="fold" id="mini-info" inert><div><p>Сервис · Логин · Пароль</p></div></div></div></div>
+          <p>Нажмите на заголовок, чтобы открыть или свернуть карточку.</p>
           <span class="window-status" id="fold-status" role="status">Карточка свёрнута</span>
         </article>
       </div>
