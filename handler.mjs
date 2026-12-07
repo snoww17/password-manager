@@ -50,7 +50,6 @@ export function makeHandler(assets) {
     const file = Object.hasOwn(assets,name) ? assets[name] : null;
     if (!file) return new Response("Страница не найдена",{status:404,headers:{"Content-Type":"text/plain; charset=utf-8"}});
     const headers = {"Content-Type":file.type, "X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin"};
-    const bytes = request.method === "HEAD" ? null : Uint8Array.from(atob(file.body),c=>c.charCodeAt(0));
-    return new Response(bytes,{headers});
+    return new Response(request.method === "HEAD" ? null : file.body,{headers});
   };
 }

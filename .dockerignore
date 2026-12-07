@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!assets.mjs
+!handler.mjs
+!preview.mjs
+!drizzle/
+!drizzle/0000_inquiries.sql
+!docs/
+!docs/**
+!manager/
+!manager/*.py
+!manager/schema.sql
+!manager/requirements.txt

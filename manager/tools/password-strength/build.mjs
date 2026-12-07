@@ -17,7 +17,7 @@ for (const language of ['common', 'en', 'ru']) {
 }
 await build({
   entryPoints: ['estimator.js'],
-  outfile: '../../docs/strength-estimator.js',
+  outfile: '../../../docs/demo/strength-estimator.js',
   bundle: true,
   format: 'iife',
   minify: true,

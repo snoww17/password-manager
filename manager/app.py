@@ -15,7 +15,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
@@ -27,6 +27,7 @@ from models import (
 )
 
 ROOT = Path(__file__).resolve().parent
+SITE = ROOT.parent / "docs"
 SESSION_SECONDS = 3600
 AUTH = HTTPBearer(auto_error=False)
 HASHER = PasswordHasher()
@@ -400,4 +401,11 @@ def frontend_config() -> Response:
     return Response("export const demoMode = false;", media_type="text/javascript")
 
 
-app.mount("/", StaticFiles(directory=ROOT / "docs", html=True), name="frontend")
+@app.get("/appearance.js", include_in_schema=False)
+@app.get("/theme.css", include_in_schema=False)
+@app.get("/fingerprint.webp", include_in_schema=False)
+def shared_asset(request: Request):
+    return FileResponse(SITE / request.url.path.lstrip("/"))
+
+
+app.mount("/", StaticFiles(directory=SITE / "demo", html=True), name="frontend")

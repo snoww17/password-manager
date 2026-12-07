@@ -1,6 +1,21 @@
 name: practice-password-manager
 
 services:
+  site:
+    build:
+      context: .
+      target: site
+    environment:
+      VAULT_API: http://api:8000
+      INQUIRY_DB: /data/inquiries.sqlite
+    ports:
+      - "127.0.0.1:4197:4197"
+    volumes:
+      - inquiry_data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
   db:
     image: postgres:16-alpine
     environment:
@@ -16,7 +31,9 @@ services:
       retries: 15
 
   api:
-    build: .
+    build:
+      context: .
+      target: manager
     depends_on:
       db:
         condition: service_healthy
@@ -37,5 +54,6 @@ services:
       retries: 8
 
 volumes:
+  inquiry_data:
   db_data:
   key_data:
