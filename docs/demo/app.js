@@ -613,3 +613,4 @@ if (demoMode) {
 } else {
   setAuthMode(new URLSearchParams(location.search).get('register') === '1');
 }
+document.getElementById('auth-form').inert = false;

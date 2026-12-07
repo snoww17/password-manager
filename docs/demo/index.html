@@ -56,7 +56,7 @@
           <span>Логин · <code>demo</code></span>
           <span>Мастер-пароль · <code>Demo-vault-2026!</code></span>
         </div>
-        <form id="auth-form">
+        <form id="auth-form" method="post" inert>
           <label for="auth-user">Имя пользователя</label>
           <input id="auth-user" name="username" autocomplete="username" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9_.\-]{3,40}" aria-describedby="user-hint">
           <small id="user-hint" class="hint" hidden>От 3 до 40 символов. Латинские буквы, цифры, точка, дефис и подчёркивание.</small>

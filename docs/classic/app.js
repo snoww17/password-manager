@@ -518,3 +518,4 @@ if (demoMode) {
   $('auth-toggle').hidden = true;
   setAuthMode(false);
 }
+document.getElementById('auth-form').inert = false;
