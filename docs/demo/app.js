@@ -611,6 +611,12 @@ if (demoMode) {
   $('auth-toggle').hidden = true;
   setAuthMode(false);
 } else {
+  // The standalone API serves the vault at its root, on a separate port from the site.
+  if (new URL('.', location.href).pathname === '/' && location.port === '8080') {
+    const site = new URL('/', location.href);
+    site.port = '4197';
+    $('site-home').href = site.href;
+  }
   setAuthMode(new URLSearchParams(location.search).get('register') === '1');
 }
 document.getElementById('auth-form').inert = false;
