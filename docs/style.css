@@ -31,7 +31,7 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
 .hero h1 { font-size: clamp(4rem,7.15vw,7.45rem); line-height: 1.05; letter-spacing: -.066em; margin: 1rem 0 .28rem; overflow-wrap: anywhere }
 
 .hero-sub { font: italic clamp(1.65rem,2.45vw,2.55rem)/1.2 var(--serif); color: var(--accent); letter-spacing: -.035em }
-.intro, .lead, .project-text p, .contact-copy>p:not(.kicker) { color: var(--muted); line-height: 1.7; max-width: 60ch }
+.intro, .lead, .project-text p, .contact-copy p { color: var(--muted); line-height: 1.7; max-width: 60ch }
 .intro { margin: clamp(1.4rem,2.3vw,2rem) 0; max-width: 42ch; font-size: 1.07rem }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; border: 1px solid var(--line); border-radius: 4px; background: transparent; padding: .7rem 1.12rem; font-size: .94rem; min-height: 45px; font-weight: 600; line-height: 1.3 }
@@ -74,7 +74,7 @@ h2,.lab-intro h1 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; let
     opacity: calc(.74 + .26 * var(--row-reveal, 1));
   }
 }
-.project-text p+p,.contact-copy>p:not(.kicker) { margin-top: .9rem }
+.project-text p+p { margin-top: .9rem }
 .text-link { display: inline-block; font-size: .94rem; text-decoration: underline; text-underline-offset: .27em; text-decoration-color: var(--accent); padding-block: .2rem }
 .text-link:hover { color: var(--accent) }
 .project-text .text-link,.contact-copy .text-link { margin-top: 1rem }
@@ -96,6 +96,10 @@ h2,.lab-intro h1 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; let
 .offer>p:not(.kicker) { color: var(--muted); line-height: 1.65 }
 .offer>div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: 1.6rem }
 .offer strong { font-weight: 500 }
+.contact { row-gap: .8rem }
+.contact > .kicker { grid-column: 1 / -1 }
+.contact h2 { grid-area: 2 / 1; align-self: center; margin: 0 }
+.contact-write { grid-area: 2 / 2; place-self: center start }
 .contact-form { display: grid; gap: .5rem; min-width: 0 }
 .contact-form label { font-size: .94rem; font-weight: 500 }
 .contact-form input,.contact-form textarea { width: 100%; border: 1px solid var(--line); background: var(--panel); border-radius: 4px; color: var(--paper); padding: .7rem .8rem }
@@ -154,8 +158,9 @@ legend { padding: 0; margin-bottom: .75rem }
   .intro { margin: 1rem 0 1.25rem }
   .facts { grid-template-columns: 1fr 1fr; row-gap: 1rem }
   .facts>div:last-child { border: none; padding-left: 0 }
-  .project-grid,.contact { grid-template-columns: 1fr; gap: 1.5rem }
-  .project-grid { grid-template-areas: "copy" "sample" "details" }
+  .project-grid,.contact { grid-template-columns: 1fr }
+  .project-grid { grid-template-areas: "copy" "sample" "details"; gap: 1.5rem }
+  .contact-write { grid-area: auto; justify-self: center }
   .palette-grid { grid-template-columns: repeat(3,minmax(0,1fr)) }
   .foot-inner { flex-wrap: wrap; gap: .6rem 1rem; padding-block: 1.25rem }
 }
@@ -190,5 +195,3 @@ html:not([data-edition="pages"]) [data-public-contact],
 html:not([data-edition="full"]) [data-vault-link],
 html[data-edition="full"] [data-install-link] { display: none }
 .offer .account-links { flex-wrap: wrap; gap: .5rem 1rem }
-.contact-options { display: grid; align-content: start; gap: 1.25rem; min-width: 0 }
-.contact-options > a { justify-self: start }
