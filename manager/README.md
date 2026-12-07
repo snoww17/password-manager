@@ -4,13 +4,11 @@
 
 ## Демо
 
-[Открыть демо SnowWard](https://snowward-demo.farezintou.chatgpt.site/demo/). Опубликованная версия доступна владельцу сайта.
-
-Демо находится в каталоге `docs`. Для просмотра запустите `python -m http.server 8000 --directory docs` из корня проекта и откройте [локальное демо](http://localhost:8000/). Вход — `demo` / `Demo-vault-2026!`. Используйте вымышленные данные. Записи демо сбрасываются при выходе и перезагрузке.
+[Открыть демо SnowWard](https://snoww17.github.io/password-manager/demo/). Данные учебной сессии сбрасываются после выхода или перезагрузки. Интерфейс демо и полной версии находится в [docs/demo](../docs/demo).
 
 ## Запуск
 
-Выполните из папки проекта при запущенном Docker Desktop:
+Из корня репозитория запустите полный проект.
 
 ```bash
 docker compose up -d --build --wait
@@ -25,7 +23,7 @@ docker compose ps
 
 ## API и данные
 
-[Описание маршрутов](docs/api.html) и [схема OpenAPI](docs/openapi.json). Интерфейс отправляет запросы через Fetch. Вход выдаёт токен сессии. Сервер проверяет владельца записи при каждом обращении к ней. Чтобы показать или скопировать пароль, нужно подтвердить мастер-пароль.
+[Описание маршрутов](../docs/demo/api.html) и [схема OpenAPI](../docs/demo/openapi.json). Интерфейс отправляет запросы через Fetch. Вход выдаёт токен сессии. Сервер проверяет владельца записи при каждом обращении к ней. Чтобы показать или скопировать пароль, нужно подтвердить мастер-пароль.
 
 Мастер-пароль проверяется по хешу Argon2id. Пароли записей зашифрованы с помощью AES-GCM. Полная версия использует FastAPI и PostgreSQL. GitHub Pages содержит интерфейс и учебные записи.
 
@@ -44,13 +42,13 @@ python -m unittest -v test_api
 
 ## История
 
-Репозиторий SnowWard создан 7 декабря 2026 года. Ранние коммиты перенесены из [password-manager](https://github.com/snoww17/password-manager) с исходными идентификаторами. Даты в таблице взяты из истории Git.
+Даты и ссылки ниже ведут к коммитам этого проекта.
 
 | Дата | Изменение | Коммит |
 |---|---|---|
-| 19 октября | Сервер и конфигурация PostgreSQL | [fe7f50b](https://github.com/snoww17/SnowWard/commit/fe7f50b2ae721ac88b9dcf72dcb0df8ce6f8788f) |
-| 18 ноября | Адаптивный интерфейс | [6dec68a](https://github.com/snoww17/SnowWard/commit/6dec68aabcac2cbd1c6a632c5ff061c9714d6dc0) |
-| 22 ноября | Вход в демо и подтверждение доступа к паролю | [1a6cf76](https://github.com/snoww17/SnowWard/commit/1a6cf7688b7ee629e750fd3ccb15383fde12066d) |
-| 29 ноября | Тесты авторизации и операций с записями | [5ff615b](https://github.com/snoww17/SnowWard/commit/5ff615b57cdd24265632e8429fecc3df0c6a766b) |
-| 1 декабря | Аватарки для записей | [bcbce7d](https://github.com/snoww17/SnowWard/commit/bcbce7dab1a1eb8f8f736b14adb58a4994136880) |
-| 7 декабря | Интерфейс SnowWard и светлая и тёмная темы | [История ветки main](https://github.com/snoww17/SnowWard/commits/main/) |
+| 19 октября | Сервер и конфигурация PostgreSQL | [fe7f50b](https://github.com/snoww17/password-manager/commit/fe7f50b2ae721ac88b9dcf72dcb0df8ce6f8788f) |
+| 18 ноября | Адаптивный интерфейс | [6dec68a](https://github.com/snoww17/password-manager/commit/6dec68aabcac2cbd1c6a632c5ff061c9714d6dc0) |
+| 22 ноября | Вход в демо и подтверждение доступа к паролю | [1a6cf76](https://github.com/snoww17/password-manager/commit/1a6cf7688b7ee629e750fd3ccb15383fde12066d) |
+| 29 ноября | Тесты авторизации и операций с записями | [5ff615b](https://github.com/snoww17/password-manager/commit/5ff615b57cdd24265632e8429fecc3df0c6a766b) |
+| 1 декабря | Аватарки для записей | [bcbce7d](https://github.com/snoww17/password-manager/commit/bcbce7dab1a1eb8f8f736b14adb58a4994136880) |
+| 7 декабря | Интерфейс SnowWard и светлая и тёмная темы | [История ветки main](https://github.com/snoww17/password-manager/commits/main/) |
