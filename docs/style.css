@@ -189,3 +189,4 @@ html[data-edition="pages"] [data-local-contact],
 html:not([data-edition="pages"]) [data-public-contact],
 html:not([data-edition="full"]) [data-vault-link],
 html[data-edition="full"] [data-install-link] { display: none }
+.offer .account-links { flex-wrap: wrap; gap: .5rem 1rem }

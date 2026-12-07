@@ -610,4 +610,6 @@ if (demoMode) {
   $('demo-credentials').hidden = false;
   $('auth-toggle').hidden = true;
   setAuthMode(false);
+} else {
+  setAuthMode(new URLSearchParams(location.search).get('register') === '1');
 }
