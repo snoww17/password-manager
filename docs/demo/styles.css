@@ -26,6 +26,20 @@ button:disabled { cursor: wait; opacity: .62; }
 .brand-mark { width: 32px; height: 32px; display: grid; place-items: center; color: var(--accent) }
 .brand-mark svg { width: 29px; height: 29px }
 .utility-link { min-height: 44px; padding: .5rem; display: inline-flex; align-items: center; font-size: .92rem; color: var(--muted) }
+.site-home {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; margin-inline-end: auto; padding: .45rem .85rem;
+  border: 1px solid var(--field-line); border-radius: 4px; color: var(--paper);
+  font-size: .9rem; text-decoration: none; white-space: nowrap;
+}
+.site-home:is(:hover, :focus-visible) { background: var(--panel); border-color: var(--accent) }
+.site-home span { transition: transform 160ms var(--ease) }
+.site-home:is(:hover, :focus-visible) span { transform: translateX(-3px) }
+@media (max-width: 560px) {
+  .top-inner:has(.site-home) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .75rem }
+  .site-home { margin: 0; justify-self: end }
+  .top-inner:has(.site-home) .top-tools { grid-column: 1 / -1; justify-self: end }
+}
 .lock-shackle {
   transform-origin: 8px 11px;
   transition: transform 280ms cubic-bezier(.2, .8, .3, 1.25);
