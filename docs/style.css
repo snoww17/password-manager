@@ -185,3 +185,7 @@ legend { padding: 0; margin-bottom: .75rem }
   *,*::before,*::after { scroll-behavior: auto !important; animation: none !important; transition: none !important }
   .press:active { transform: none }
 }
+html[data-edition="pages"] [data-local-contact],
+html:not([data-edition="pages"]) [data-public-contact],
+html:not([data-edition="full"]) [data-vault-link],
+html[data-edition="full"] [data-install-link] { display: none }
