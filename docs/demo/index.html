@@ -55,6 +55,16 @@
       </div>
       <div class="auth-panel">
         <p id="auth-description" class="muted">Введите имя пользователя и мастер-пароль.</p>
+        <div id="demo-credentials" class="demo-login" hidden>
+          <div class="demo-login-head">
+            <strong>Учебный аккаунт</strong>
+            <button id="fill-demo" type="button">Подставить данные</button>
+          </div>
+          <dl>
+            <div><dt>Логин</dt><dd><code id="demo-login-name">demo</code></dd></div>
+            <div><dt>Мастер-пароль</dt><dd><code id="demo-login-password">Demo-vault-2026!</code></dd></div>
+          </dl>
+        </div>
         <form id="auth-form" method="post" inert>
           <label for="auth-user">Имя пользователя</label>
           <input id="auth-user" name="username" autocomplete="username" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9_.\-]{3,40}" aria-describedby="user-hint">
@@ -66,16 +76,6 @@
           <button id="auth-submit" class="button button-primary" type="submit">Войти</button>
           <button id="auth-toggle" class="button button-quiet" type="button">Создать аккаунт</button>
         </form>
-        <div id="demo-credentials" class="demo-login" hidden>
-          <div class="demo-login-head">
-            <strong>Учебный аккаунт</strong>
-            <button id="fill-demo" type="button">Подставить данные</button>
-          </div>
-          <dl>
-            <div><dt>Логин</dt><dd><code id="demo-login-name">demo</code></dd></div>
-            <div><dt>Мастер-пароль</dt><dd><code id="demo-login-password">Demo-vault-2026!</code></dd></div>
-          </dl>
-        </div>
         <p class="auth-about"><a href="./about.html">О проекте</a></p>
         <noscript>Для работы приложения включите JavaScript.</noscript>
       </div>

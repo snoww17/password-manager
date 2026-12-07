@@ -147,7 +147,7 @@ function setAuthMode(register) {
   $('auth-title').textContent = register ? 'Создание аккаунта' : 'Вход в хранилище';
   $('auth-description').textContent = register
     ? 'Придумайте имя пользователя и мастер-пароль.'
-    : demoMode ? 'Для входа используйте учебный аккаунт.' : 'Введите имя пользователя и мастер-пароль.';
+    : 'Введите имя пользователя и мастер-пароль.';
   $('auth-submit').textContent = register ? 'Создать аккаунт' : 'Войти';
   $('auth-toggle').textContent = register ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт';
   $('auth-password').autocomplete = register ? 'new-password' : 'current-password';
@@ -610,6 +610,7 @@ $('delete-dialog').addEventListener('close', (event) => {
 if (demoMode) {
   $('demo-notice').hidden = false;
   $('demo-credentials').hidden = false;
+  $('auth-description').hidden = true;
   $('auth-toggle').hidden = true;
   $('fill-demo').addEventListener('click', () => {
     $('auth-user').value = $('demo-login-name').textContent;
