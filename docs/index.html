@@ -70,6 +70,14 @@
           <p>В личном хранилище видны только записи вашего аккаунта. Для просмотра и копирования пароля потребуется мастер-пароль.</p>
           <a class="text-link" href="demo/api.html">Документация API</a>
         </div>
+        <figure class="vault-sample">
+          <figcaption>Записи из демо</figcaption>
+          <ul>
+            <li><span>Почта</span><code>alex@example.com</code></li>
+            <li><span>Учебный портал</span><code>student.demo</code></li>
+            <li><span>Форум</span><code>reader.demo</code></li>
+          </ul>
+        </figure>
         <div class="detail-list enter">
           <div class="detail"><button class="detail-toggle press" aria-expanded="false" aria-controls="detail-1"><span>Хранение паролей</span><span class="plus" aria-hidden="true"></span></button><div class="fold" id="detail-1" inert><div><p>Перед сохранением в PostgreSQL сервер шифрует каждый пароль с помощью AES-GCM.</p></div></div></div>
           <div class="detail"><button class="detail-toggle press" aria-expanded="false" aria-controls="detail-2"><span>Проверка мастер-пароля</span><span class="plus" aria-hidden="true"></span></button><div class="fold" id="detail-2" inert><div><p>Для проверки мастер-пароля используется хеш Argon2id. Сервер также проверяет сессию пользователя перед выдачей пароля записи.</p></div></div></div>

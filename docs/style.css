@@ -60,6 +60,20 @@ dd { font-size: 1.02rem; font-weight: 500 } dd span { color: var(--muted); font-
 h2,.lab-intro h1 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; letter-spacing: -.048em; margin: .7rem 0 0 }
 .lead { margin-top: .8rem; max-width: 65ch }
 .project-grid,.contact { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; gap: clamp(2rem,7vw,7rem) }
+.project-grid { grid-template-areas: "copy sample" "details sample"; row-gap: 1.5rem }
+.project-text { grid-area: copy }
+.project-grid .detail-list { grid-area: details }
+.vault-sample { grid-area: sample; min-width: 0 }
+.vault-sample figcaption { margin-bottom: .85rem; font: 1.65rem/1.2 var(--serif); letter-spacing: -.03em }
+.vault-sample ul { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line) }
+.vault-sample li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .15rem 1rem; padding: .85rem 0; border-top: 1px solid var(--line) }
+.vault-sample code { color: var(--muted); font: .9rem/1.5 Consolas, monospace; overflow-wrap: anywhere }
+@media (prefers-reduced-motion: no-preference) {
+  .vault-sample li {
+    transform: translateX(calc((var(--row-reveal, 1) - 1) * 10px));
+    opacity: calc(.74 + .26 * var(--row-reveal, 1));
+  }
+}
 .project-text p+p,.contact-copy>p:not(.kicker) { margin-top: .9rem }
 .text-link { display: inline-block; font-size: .94rem; text-decoration: underline; text-underline-offset: .27em; text-decoration-color: var(--accent); padding-block: .2rem }
 .text-link:hover { color: var(--accent) }
@@ -141,6 +155,7 @@ legend { padding: 0; margin-bottom: .75rem }
   .facts { grid-template-columns: 1fr 1fr; row-gap: 1rem }
   .facts>div:last-child { border: none; padding-left: 0 }
   .project-grid,.contact { grid-template-columns: 1fr; gap: 1.5rem }
+  .project-grid { grid-template-areas: "copy" "sample" "details" }
   .palette-grid { grid-template-columns: repeat(3,minmax(0,1fr)) }
   .foot-inner { flex-wrap: wrap; gap: .6rem 1rem; padding-block: 1.25rem }
 }

@@ -50,15 +50,21 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 const cover = document.querySelector(".hero-art");
 if (cover) {
+  const sampleRows = Array.from(document.querySelectorAll(".vault-sample li"));
   let frame = 0;
   const clamp = value => Math.max(0, Math.min(1, value));
 
   function paintScroll() {
     frame = 0;
     const bounds = cover.getBoundingClientRect();
+    const rowTops = sampleRows.map(row => row.getBoundingClientRect().top);
     const startTop = Math.min(bounds.top + window.scrollY, window.innerHeight * .74);
     const progress = clamp((startTop - bounds.top) / Math.max(1, startTop + bounds.height * .32));
     cover.style.setProperty("--light-x", (8 + 84 * progress).toFixed(2) + "%");
+    sampleRows.forEach((row, i) => {
+      const reveal = clamp((window.innerHeight * .90 - rowTops[i]) / (window.innerHeight * .22));
+      row.style.setProperty("--row-reveal", reveal.toFixed(3));
+    });
   }
 
   function schedulePaint() {
