@@ -118,6 +118,17 @@ input:autofill { color-scheme: inherit; }
 .entry-name { font-weight: 600; }
 .entry-login { color: var(--muted); font: .86rem/1.55 ui-monospace, Consolas, monospace }
 .entry-arrow { font-size: 1.45rem; line-height: 1; color: var(--muted); padding: 0 4px; }
+.entry-arrow { transition: transform 160ms var(--ease) }
+.entry-button:is(:hover, :focus-visible) .entry-arrow { transform: translateX(3px) }
+.message[data-type="success"]:is(#list-message, #detail-message, #security-message)::before {
+  content: ""; display: inline-block; width: .42rem; height: .75rem; margin-inline: .15rem .8rem;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  animation: confirm-in 180ms ease-out both;
+}
+@keyframes confirm-in {
+  from { opacity: 0; transform: translateY(3px) rotate(45deg) scale(.75) }
+  to { opacity: 1; transform: rotate(45deg) }
+}
 .empty { padding: 17px 0 10px; }
 
 .field-grid { display: grid; gap: 13px; margin-bottom: 13px; }
@@ -233,8 +244,9 @@ a.button { text-decoration: none; }
 .strength-caption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .15rem .65rem; font-size: .88rem; color: var(--muted) }
 .strength-caption strong { color: var(--paper); font-weight: 600 }
 .strength-track { display: flex; gap: .3rem; margin-top: .45rem }
-.strength-track i { flex: 1; height: .35rem; border-radius: 2px; background: var(--line); transition: background-color 160ms ease }
-.strength-track .filled { background: var(--accent) }
+.strength-track i { flex: 1; height: .35rem; overflow: hidden; border-radius: 2px; background: var(--line) }
+.strength-track i::after { content: ""; display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 180ms var(--ease) }
+.strength-track .filled::after { transform: scaleX(1) }
 input[type="file"] { max-width: 100% }
 @media (max-width: 750px) {
   .top-inner,main { width: calc(100% - 2.25rem) }

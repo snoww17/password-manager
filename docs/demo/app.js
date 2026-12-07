@@ -323,6 +323,7 @@ async function openSecurity(notice = '') {
 
 function renderStrength(label, score = null) {
   const track = $('strength-track');
+  track.removeAttribute('aria-busy');
   $('strength-label').textContent = label;
   track.setAttribute('aria-valuenow', String(score ?? 0));
   track.setAttribute('aria-valuetext', label);
@@ -336,7 +337,8 @@ function updateStrength() {
     renderStrength(state.editing ? 'Нет нового пароля' : 'Введите пароль');
     return;
   }
-  renderStrength('Оценка…');
+  $('strength-label').textContent = 'Оценка…';
+  $('strength-track').setAttribute('aria-busy', 'true');
   strengthTimer = setTimeout(async () => {
     const entry = { password: $('entry-password').value, service: $('service').value.trim(), login: $('login').value.trim() };
     try {
