@@ -94,13 +94,12 @@ h2 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; letter-spacing: -
 .offer>p:not(.kicker) { color: var(--muted); line-height: 1.65 }
 .offer>div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: 1.6rem }
 .offer strong { font-weight: 500 }
-.contact { row-gap: .8rem }
-.contact > .kicker, .contact-heading { grid-column: 1 / -1 }
-.contact-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: clamp(.625rem,4vw,2rem) }
-.contact-heading h2 { margin: 0; text-wrap: balance; overflow-wrap: anywhere }
-.contact-copy { grid-column: 1 }
-html[data-edition="pages"] .contact-copy { grid-column: 1 / -1 }
-.contact-form { display: grid; gap: .5rem; min-width: 0 }
+.contact { grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); row-gap: .8rem }
+.contact > .kicker { grid-column: 1 / -1 }
+.contact h2 { grid-area: 2 / 1; align-self: center; margin: 0; text-wrap: balance; overflow-wrap: anywhere }
+.contact-copy { grid-area: 3 / 1 }
+.contact-write { grid-column: 2; grid-row: 2 / 4; place-self: center }
+.contact-form { grid-column: 2; display: grid; gap: .5rem; min-width: 0 }
 .contact-form label { font-size: .94rem; font-weight: 500 }
 .contact-form input,.contact-form textarea { width: 100%; border: 1px solid var(--line); background: var(--panel); border-radius: 4px; color: var(--paper); padding: .7rem .8rem }
 .contact-form textarea { resize: vertical; min-height: 6rem }
@@ -141,13 +140,15 @@ html[data-edition="pages"] .contact-copy { grid-column: 1 / -1 }
   .intro { margin: 1rem 0 1.25rem }
   .facts { grid-template-columns: 1fr 1fr; row-gap: 1rem }
   .facts>div:last-child { border: none; padding-left: 0 }
-  .project-grid,.contact { grid-template-columns: 1fr }
-  .project-grid { grid-template-areas: "copy" "sample" "details"; gap: 1.5rem }
+  .project-grid { grid-template-columns: 1fr; grid-template-areas: "copy" "sample" "details"; gap: 1.5rem }
+  .contact { grid-template-columns: minmax(0,1fr) auto; column-gap: clamp(.625rem,4vw,2rem) }
+  .contact-write { grid-row: 2; justify-self: end }
+  .contact-copy, .contact-form { grid-column: 1 / -1 }
   .foot-inner { flex-wrap: wrap; gap: .6rem 1rem; padding-block: 1.25rem }
 }
 @media(max-width: 490px) {
   .wrap { width: calc(100% - 2.25rem) }
-  .contact-heading h2 { font-size: 1.8125rem }
+  .contact h2 { font-size: 1.8125rem }
   .contact-write { font-size: .8125rem; padding-inline: .625rem }
   .head-inner { display: grid; grid-template-columns: minmax(0,1fr) 44px 64px }
   .head-inner .brand { min-width: 0; gap: .35rem; font-size: clamp(1.05rem,5.2vw,1.35rem) }
