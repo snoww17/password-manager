@@ -54,8 +54,9 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
 
 .hero-art {
   position: absolute; inset: 0 -10% 0 42%; display: grid; place-items: center;
-  pointer-events: none; mask-image: linear-gradient(90deg, transparent, #000 28%, #000 87%, transparent);
+  pointer-events: none; --stone-mask: linear-gradient(90deg, transparent, #000 28%, #000 87%, transparent);
 }
+.hero-art::before, .hero-art::after { mask-image: var(--stone-mask) }
 .hero-art .stone img { opacity: 0 }
 .hero-art::before {
   content: ""; position: absolute; inset: 0; z-index: 1; mix-blend-mode: overlay; opacity: .35;
@@ -96,6 +97,28 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
   .hero:has([data-open-demo]:hover) .snowflake { transform: rotate(30deg) }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .hero-art .stone { transform: translate(-50%, -50%) scale(1.04) }
+  .opening-demo .frost-lock { animation: press-lock 410ms ease-in-out both }
+  .opening-demo .snowflake { animation: turn-flake 390ms var(--ease) both }
+  .opening-demo .stone { animation: press-stone 680ms ease-in-out both }
+  .opening-demo .stone img { animation: reveal-print 720ms cubic-bezier(.42,0,.26,1) both }
+  .opening-demo::after { animation: clear-shade 580ms ease-out both }
+  @keyframes press-lock {
+    0% { transform: scale(1) }
+    32% { opacity: 1 }
+    100% { transform: translateY(1.6%) scale(.87); opacity: 0 }
+  }
+  @keyframes turn-flake { to { rotate: 60deg } }
+  @keyframes press-stone {
+    55% { transform: translate(-50%, -50%) scale(.99) }
+    100% { transform: translate(-50%, -50%) }
+  }
+  @keyframes reveal-print {
+    0%, 12% { mask-size: 4% 4%; opacity: 0 }
+    47% { opacity: 1 }
+    100% { mask-size: 100% 100%; opacity: 1 }
+  }
+  @keyframes clear-shade { to { opacity: 0 } }
   .hero-art::after {
     content: ""; position: absolute; inset: 0;
     background: radial-gradient(ellipse 42% 130% at var(--light-x,8%) 40%,transparent 12%,color-mix(in srgb,var(--base) 30%,transparent) 100%);
@@ -193,7 +216,7 @@ h2 { font-size: clamp(2.15rem,3.8vw,3.75rem); line-height: 1.1; letter-spacing: 
   .head-inner nav a { font-size: .9rem }
   .hero-inner { display: grid; min-height: 0 }
   .hero-copy { padding: 2.6rem 0 0 }
-  .hero-art { position: relative; inset: auto; width: 110%; margin: .75rem -5% 0; height: clamp(14rem,71vw,24rem); mask-image: linear-gradient(transparent, #000 24%, #000 85%, #000a) }
+  .hero-art { position: relative; inset: auto; width: 110%; margin: .75rem -5% 0; height: clamp(14rem,71vw,24rem); --stone-mask: linear-gradient(transparent, #000 24%, #000 85%, #000a) }
   .frost-lock { width: min(54cqw, 56cqh) }
   .hero h1 { font-size: clamp(3.6rem,17vw,6.8rem); margin: .5rem 0 1rem -.045em }
   .intro { max-width: 43ch; font-size: 1.025rem }

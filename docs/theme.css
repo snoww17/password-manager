@@ -43,10 +43,11 @@
 .mode-switch:hover .mode-track { border-color: var(--accent) }
 
 /* Один и тот же участок камня до нажатия и на экране входа. */
-.hero-art, .auth-art { container-type: size; overflow: hidden; background: var(--panel) }
+.hero-art, .auth-art { container-type: size; overflow: hidden }
 .stone {
   position: absolute; top: 50%; left: 50%; width: max(100cqw, 150cqh); aspect-ratio: 3 / 2;
   transform: translate(-50%, -50%); pointer-events: none;
+  mask: var(--stone-mask) center / 100cqw 100cqh no-repeat;
   --surface: grayscale(1) contrast(.73) brightness(.56);
   --imprint: grayscale(1) invert(1) brightness(.488) contrast(2.02);
   --shade: #10100fa3;
@@ -67,15 +68,28 @@
 .stone img {
   position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
   filter: var(--imprint);
-  mask: radial-gradient(ellipse 43% 60%, #000 58%, #000e 72%, transparent 91%) center / 100% 100% no-repeat;
+  mask: radial-gradient(ellipse 43% 54%, #000 58%, #000e 72%, transparent 91%) center / 100% 100% no-repeat;
 }
 
-/* The cover travels between the introduction and the sign-in page. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
-  :root:not(.switching-mode) :is(.hero-art, .auth-art) { view-transition-name: snowward-print }
-  ::view-transition-group(snowward-print) { animation-duration: 480ms; animation-timing-function: var(--ease); overflow: clip; border-radius: 4px }
-  ::view-transition-old(snowward-print), ::view-transition-new(snowward-print) { height: 100%; object-fit: cover }
+  /* Одинаковые пропорции текстуры сохраняют рисунок при переходе между экранами. */
+  :root:not(.switching-mode) :is(.opening-demo, .auth-art) .stone { view-transition-name: snowward-print }
+  :root:not(.switching-mode) .auth-art h1 { view-transition-name: snowward-title }
+  :root:not(.switching-mode) .auth-panel { view-transition-name: snowward-form }
+  ::view-transition-group(snowward-print) {
+    animation-duration: 780ms; animation-timing-function: cubic-bezier(.42,0,.18,1);
+    overflow: clip;
+  }
+  ::view-transition-old(snowward-print), ::view-transition-new(snowward-print) {
+    height: 100%; object-fit: cover; animation-timing-function: ease-in-out;
+  }
+  ::view-transition-group(snowward-title) { z-index: 1 }
+  ::view-transition-new(snowward-title), ::view-transition-new(snowward-form) {
+    animation: show-sign-in 330ms var(--ease) 410ms both;
+  }
+  ::view-transition-old(snowward-print):only-child { animation-duration: 220ms }
+  @keyframes show-sign-in { from { opacity: 0; transform: translateY(10px) } }
   .switching-mode::view-transition-old(root), .switching-mode::view-transition-new(root) {
     animation: none; mix-blend-mode: normal;
   }

@@ -3,6 +3,49 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 const cover = document.querySelector(".hero-art");
 if (cover) {
+  const imprint = cover.querySelector(".stone img");
+  let opening = null;
+
+  function resetCover() {
+    opening = null;
+    cover.classList.remove("opening-demo");
+  }
+
+  // Ссылки остаются обычными для новой вкладки и при отключённой анимации.
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!link.hasAttribute("data-open-demo")) {
+      resetCover();
+      return;
+    }
+    if (opening) {
+      event.preventDefault();
+      return;
+    }
+    if (reduced.matches || !imprint?.naturalWidth || !imprint.getAnimations) return;
+    const box = cover.getBoundingClientRect();
+    if (box.top >= innerHeight || box.bottom <= 0) return;
+
+    cover.classList.add("opening-demo");
+    const reveal = imprint.getAnimations().find(animation => animation.animationName === "reveal-print");
+    if (!reveal) return resetCover();
+    event.preventDefault();
+    opening = reveal;
+    // При смене настройки движения во время нажатия сразу завершаем переход.
+    const enter = () => {
+      if (opening === reveal) window.location.assign(link.href);
+    };
+    reveal.finished.then(enter, enter);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && opening) resetCover();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) resetCover();
+  });
+
   const sampleRows = Array.from(document.querySelectorAll(".vault-sample li"));
   let frame = 0;
   const clamp = value => Math.max(0, Math.min(1, value));
