@@ -9,7 +9,7 @@
   <title>SnowWard — Менеджер паролей</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23141b25'/%3E%3Cg fill='none' stroke='%23ced5df' stroke-width='3'%3E%3Cpath d='M13 20h15l4 4h19v23H13z'/%3E%3Cpath d='M17 16h15l4 4h12M23 33h18M23 39h12'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="theme.css?v=d09d3667">
-  <link rel="stylesheet" href="style.css?v=480b146b">
+  <link rel="stylesheet" href="style.css?v=fbe766c9">
   <script defer src="site.js?v=5846fc1a"></script>
   <script type="module" src="sample.js?v=dc08d74f"></script>
 </head>
@@ -45,12 +45,33 @@
         <h1 id="hero-name">Snow<i>Ward</i></h1>
         <p class="intro">Храните пароли на своём компьютере. Для входа нужен один мастер-пароль.</p>
         <div class="actions">
-          <a class="button primary press" href="demo/">Открыть демо<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="button primary press" data-open-demo href="demo/">Открыть демо<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <a class="text-link" data-vault-link href="vault/">Войти в аккаунт</a>
           <a class="text-link" data-install-link href="#account">Как войти<span> в аккаунт</span></a>
         </div>
       </div>
-      <figure class="hero-art"><img src="fingerprint.webp" alt="Рельеф отпечатка пальца на камне" fetchpriority="high" width="1200" height="800"></figure>
+      <div class="hero-art">
+        <div class="stone" aria-hidden="true">
+          <img src="fingerprint.webp" alt="" fetchpriority="high" width="1200" height="800">
+        </div>
+        <a class="frost-lock" data-open-demo href="demo/" aria-label="Открыть демо SnowWard">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path class="frost-shackle" d="M37 47V36a13 13 0 0 1 26 0v11" fill="none" stroke="currentColor" stroke-width="5"/>
+            <rect x="25" y="46" width="50" height="32" rx="6" fill="currentColor"/>
+            <g transform="translate(50 62)" fill="none" stroke="var(--ice)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <g class="snowflake">
+                <path d="M3.6 0 1.8 3.12h-3.6L-3.6 0l1.8-3.12h3.6Z"/>
+                <path id="ice-ray" d="M3.6 0H11M6.5-2.2 8.2 0 6.5 2.2"/>
+                <use href="#ice-ray" transform="rotate(60)"/>
+                <use href="#ice-ray" transform="rotate(120)"/>
+                <use href="#ice-ray" transform="rotate(180)"/>
+                <use href="#ice-ray" transform="rotate(240)"/>
+                <use href="#ice-ray" transform="rotate(300)"/>
+              </g>
+            </g>
+          </svg>
+        </a>
+      </div>
     </div>
   </section>
   <div class="wrap">
