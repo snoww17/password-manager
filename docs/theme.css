@@ -45,9 +45,19 @@
 /* The cover travels between the introduction and the sign-in page. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
-  .hero-art, .auth-art { view-transition-name: snowward-print }
+  :root:not(.switching-mode) :is(.hero-art, .auth-art) { view-transition-name: snowward-print }
   ::view-transition-group(snowward-print) { animation-duration: 480ms; animation-timing-function: var(--ease); overflow: clip; border-radius: 4px }
   ::view-transition-old(snowward-print), ::view-transition-new(snowward-print) { height: 100%; object-fit: cover }
+  .switching-mode::view-transition-old(root), .switching-mode::view-transition-new(root) {
+    animation: none; mix-blend-mode: normal;
+  }
+  .switching-mode::view-transition-new(root) {
+    animation: reveal-mode 420ms var(--ease) both;
+  }
+}
+@keyframes reveal-mode {
+  from { clip-path: circle(0 at var(--mode-origin)) }
+  to { clip-path: circle(var(--mode-radius) at var(--mode-origin)) }
 }
 
 @media (prefers-reduced-motion: reduce) {
