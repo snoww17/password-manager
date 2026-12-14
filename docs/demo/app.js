@@ -1,4 +1,5 @@
 import { demoMode } from './config.js';
+import { createSearch } from './entry-search.js';
 import { scoreEntries, stopEstimator } from './strength.js';
 import { avatarChanges, avatarIcon, clearAvatarPicker, clearAvatars, openAvatarPicker, showAvatar } from './avatars.js';
 
@@ -8,14 +9,13 @@ const state = {
   token: null,
   screen: 'auth',
   navigation: 0,
-  entries: null,
+  search: null,
   entry: null,
   editing: null,
   fixing: false,
   register: false,
   listRequest: 0,
 };
-let searchTimer;
 let passwordTimer;
 let confirmation;
 let strengthTimer;
@@ -107,7 +107,6 @@ function show(screen) {
     setPasswordVisible(false);
     clearAvatarPicker();
   }
-  clearTimeout(searchTimer);
   state.screen = screen;
   state.navigation += 1;
   for (const id of screens) $(id).hidden = id !== screen;
@@ -120,7 +119,7 @@ function resetSession(info = '') {
   stopEstimator();
   state.token = null;
   delete document.body.dataset.unlocked;
-  state.entries = null;
+  state.search = null;
   state.entry = null;
   state.editing = null;
   state.fixing = false;
@@ -213,31 +212,29 @@ function entryButton(entry, position, active) {
 }
 
 function renderEntries() {
-  const entries = state.entries ?? [];
   const query = $('search').value.trim();
+  const entries = state.search?.(query) ?? [];
   clearAvatars();
   const { listRequest, navigation } = state;
   const active = () => listRequest === state.listRequest && navigation === state.navigation;
   $('entries').replaceChildren(...entries.map((entry, index) => entryButton(entry, index, active)));
-  $('count').textContent = state.entries ? `${query ? 'Найдено' : 'Записей'}: ${entries.length}` : '';
-  $('empty').hidden = !state.entries || entries.length > 0;
+  $('count').textContent = state.search ? `${query ? 'Найдено' : 'Записей'}: ${entries.length}` : '';
+  $('empty').hidden = !state.search || entries.length > 0;
   $('empty').textContent = query ? 'По вашему запросу ничего не найдено.' : 'Записей пока нет. Добавьте первую.';
 }
 
 async function loadEntries(notice = '') {
   const request = ++state.listRequest;
   const navigation = state.navigation;
-  state.entries = null;
+  state.search = null;
   renderEntries();
   $('retry').hidden = true;
   $('entries').setAttribute('aria-busy', 'true');
   message('list-message', 'Загружаем записи…', 'loading');
   try {
-    const query = $('search').value.trim();
-    const path = query ? `/entries?${new URLSearchParams({ q: query })}` : '/entries';
-    const entries = await api(path);
+    const entries = await api('/entries');
     if (request !== state.listRequest || navigation !== state.navigation) return;
-    state.entries = entries;
+    state.search = createSearch(entries);
     renderEntries();
     message('list-message', notice);
   } catch (error) {
@@ -417,11 +414,7 @@ $('security-open').addEventListener('click', () => void openSecurity());
 $('security-back').addEventListener('click', () => void openList());
 $('security-retry').addEventListener('click', () => void openSecurity());
 for (const id of ['service', 'login', 'entry-password']) $(id).addEventListener('input', updateStrength);
-$('search').addEventListener('input', () => {
-  state.listRequest += 1;
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => void loadEntries(), 180);
-});
+$('search').addEventListener('input', renderEntries);
 $('retry').addEventListener('click', () => void loadEntries());
 document.querySelector('[data-back]').addEventListener('click', () => void openList());
 $('entries').addEventListener('click', (event) => {
