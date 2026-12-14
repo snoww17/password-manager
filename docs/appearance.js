@@ -33,6 +33,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 window.addEventListener("pageshow", () => renderMode(storedMode()));
+// Never carry an open vault or its editor into the next page's transition.
+for (const event of ["pageswap", "pagereveal"]) {
+  window.addEventListener(event, ({viewTransition}) => {
+    if (document.body?.hasAttribute("data-unlocked")) viewTransition?.skipTransition();
+  });
+}
 window.addEventListener("storage", event => {
   if (event.key === preferenceKey || event.key === null) renderMode(storedMode());
 });
