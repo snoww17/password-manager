@@ -99,17 +99,15 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
   .frost-lock:active { transform: scale(.967); transition-duration: 60ms }
   .opening-demo .frost-lock { animation: press-lock 270ms cubic-bezier(.3,0,.35,1) both }
   .opening-demo .snowflake { animation: turn-flake 265ms var(--ease) both }
-  .opening-demo .stone img { animation: reveal-print 360ms cubic-bezier(.25,.05,.22,1) both }
+  .opening-demo .stone img { animation: reveal-print 360ms cubic-bezier(.28,.08,.28,1) both }
   @keyframes press-lock {
-    0% { transform: scale(.967) }
-    24% { opacity: 1 }
+    20% { opacity: 1 }
     100% { transform: translateY(1.6%) scale(.87); opacity: 0 }
   }
   @keyframes turn-flake { to { rotate: 60deg } }
   @keyframes reveal-print {
-    0%, 12% { clip-path: circle(4%); opacity: 0 }
-    65% { opacity: 1 }
-    100% { clip-path: circle(55%); opacity: 1 }
+    0%, 12% { transform: scale(.9); opacity: 0 }
+    100% { transform: scale(1); opacity: 1 }
   }
   .hero-art .stone::after {
     inset-inline: -50%; transform: translateX(var(--light-shift, -21%));

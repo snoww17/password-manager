@@ -63,6 +63,18 @@ main > section:not(#auth, [hidden]) { animation: surface-in 185ms var(--ease) bo
 }
 .narrow { max-width: 800px; margin-inline: auto }
 .auth-screen { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); align-items: stretch; border-block: 1px solid var(--line) }
+@media (prefers-reduced-motion: no-preference) {
+  /* Если браузер пропустил переход между страницами, плавно проявляем форму на месте. */
+  .auth-screen { transition: opacity 220ms var(--ease) }
+  @starting-style { .auth-screen { opacity: 0 } }
+  :root:active-view-transition .auth-screen { transition: none }
+
+  /* Меняем подписи по очереди, чтобы две шапки не накладывались друг на друга. */
+  :root:has(#auth)::view-transition { background: var(--base) }
+  :root:has(#auth)::view-transition-old(root) { animation: fade-page 140ms ease-in reverse both }
+  :root:has(#auth)::view-transition-new(root) { animation: fade-page 190ms ease-out 140ms both }
+  @keyframes fade-page { from { opacity: 0 } to { opacity: 1 } }
+}
 .auth-art {
   position: relative; isolation: isolate; display: flex; align-items: end; color: var(--paper);
   --stone-mask: linear-gradient(0deg, transparent, #0004 28%, #000 70%);
