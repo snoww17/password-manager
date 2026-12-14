@@ -9,30 +9,26 @@
   <title>SnowWard — Менеджер паролей</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23141b25'/%3E%3Cg fill='none' stroke='%23ced5df' stroke-width='3'%3E%3Cpath d='M13 20h15l4 4h19v23H13z'/%3E%3Cpath d='M17 16h15l4 4h12M23 33h18M23 39h12'/%3E%3C/g%3E%3C/svg%3E">
   <link rel="stylesheet" href="theme.css?v=1824e010">
-  <link rel="stylesheet" href="style.css?v=74cca7aa">
+  <link rel="stylesheet" href="style.css?v=480b146b">
   <script defer src="site.js?v=5846fc1a"></script>
   <script type="module" src="sample.js?v=dc08d74f"></script>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">К содержанию</a>
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="i-mark" viewBox="0 0 32 32"><path d="M3 9h9l3 3h14v14H3zM6 5h9l3 3h8M9 17h13M9 21h8"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></symbol>
-  <symbol id="i-press" viewBox="0 0 24 24"><path d="M5 3l14 9-7 1-3 7z"/></symbol>
-  <symbol id="i-open" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
-  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
-  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
 </svg>
 <header class="masthead">
   <div class="wrap head-inner">
-    <a class="brand" href="#top" aria-label="На первый экран"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>SnowWard</span></a>
-    <nav aria-label="Навигация по визитке">
-      <a href="index.html#project">Возможности</a><a href="index.html#formats">Стоимость</a><a href="index.html#contact">Контакты</a>
+    <a class="brand" href="#top" aria-label="SnowWard, в начало"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>Snow<i>Ward</i></span></a>
+    <nav aria-label="Разделы сайта">
+      <a href="#project">Как работает</a>
+      <a href="#formats">Запуск</a>
+      <a href="#contact">Контакты</a>
     </nav>
-    <a class="code-link" aria-label="Исходный код" href="https://github.com/snoww17/password-manager/tree/main/manager"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>Исходный код</span></a>
+    <a class="code-link" aria-label="Исходный код на GitHub" href="https://github.com/snoww17/password-manager"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>GitHub</span></a>
     <button type="button" class="mode-switch" role="switch" aria-label="Светлая тема" aria-checked="false" title="Включить светлую тему">
       <span class="mode-track" aria-hidden="true">
         <svg class="mode-moon" viewBox="0 0 24 24"><path d="M19.9 14.7A8.3 8.3 0 0 1 9.3 4.1a8.6 8.6 0 1 0 10.6 10.6Z"/></svg>
@@ -42,34 +38,27 @@
   </div>
 </header>
 <main id="main">
-  <div class="wrap" id="top">
-    <section class="hero" aria-labelledby="hero-name">
+  <section class="hero" aria-labelledby="hero-name">
+    <div class="wrap hero-inner">
       <div class="hero-copy">
-        <p class="kicker ruled">Учебный проект</p>
-        <h1 id="hero-name">SnowWard</h1>
-        <p class="hero-sub">Менеджер паролей</p>
-        <p class="intro">Храните логины и пароли в одном месте. Чтобы показать сохранённый пароль, введите мастер-пароль.</p>
+        <p class="hero-sub"><span class="password-dots" aria-hidden="true"></span>Менеджер паролей</p>
+        <h1 id="hero-name">Snow<i>Ward</i></h1>
+        <p class="intro">Храните пароли на своём компьютере. Для входа нужен один мастер-пароль.</p>
         <div class="actions">
-          <a class="button quiet press" data-vault-link href="vault/">Войти в аккаунт</a>
-          <a class="button quiet press" data-install-link href="#account">Как войти в аккаунт</a>
-          <a class="button primary press" href="demo/">Открыть демо</a>
-          <a class="text-link" href="classic/">Первоначальная версия</a>
+          <a class="button primary press" href="demo/">Открыть демо<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="text-link" data-vault-link href="vault/">Войти в аккаунт</a>
+          <a class="text-link" data-install-link href="#account">Как войти<span> в аккаунт</span></a>
         </div>
       </div>
-      <figure class="hero-art"><img src="fingerprint.webp" alt="Рельеф отпечатка пальца на матовой графитовой поверхности." fetchpriority="high" width="1200" height="800"></figure>
-    </section>
-    <dl class="facts">
-      <div><dt>Автор</dt><dd>Губин А. С. <span>/ snoww</span></dd></div>
-      <div><dt>Сервер и база данных</dt><dd>FastAPI <span>/</span> PostgreSQL</dd></div>
-      <div><dt>Развёртывание</dt><dd>Docker Compose</dd></div>
-    </dl>
+      <figure class="hero-art"><img src="fingerprint.webp" alt="Рельеф отпечатка пальца на камне" fetchpriority="high" width="1200" height="800"></figure>
+    </div>
+  </section>
+  <div class="wrap">
     <section class="section project" id="project" aria-labelledby="project-title">
-      <div class="section-head enter"><p class="kicker ruled">О проекте</p><h2 id="project-title">Как устроено хранилище</h2></div>
       <div class="project-grid">
         <div class="project-text enter">
-          <p>В каждой записи есть название сервиса, логин и пароль. Запись можно найти по названию или логину. Новый пароль можно придумать самому или создать в генераторе.</p>
-          <p>В личном хранилище видны только записи вашего аккаунта. Для просмотра и копирования пароля потребуется мастер-пароль.</p>
-          <a class="text-link" href="demo/api.html">Документация API</a>
+          <h2 id="project-title">Проверка паролей</h2>
+          <p>У «Почты» слабый пароль. Нажмите «Исправить», создайте новый и посмотрите, как изменится оценка.</p>
         </div>
         <figure class="vault-sample">
           <figcaption>Записи из демо <span id="sample-count" hidden>Слабые пароли <b>1</b></span></figcaption>
@@ -85,36 +74,58 @@
             <li><span class="sample-service"><span>Учебный портал<code>student.demo</code></span></span></li>
             <li><span class="sample-service"><span>Форум<code>reader.demo</code></span></span></li>
           </ul>
-          <p id="sample-note" hidden>Учебный пример. Изменения действуют только на этой странице.</p>
+          <p id="sample-note" hidden>Изменения в примере сохраняются до перезагрузки страницы.</p>
         </figure>
         <div class="detail-list enter">
-          <div class="detail"><button class="detail-toggle press" aria-expanded="false" aria-controls="detail-1"><span>Хранение паролей</span><span class="plus" aria-hidden="true"></span></button><div class="fold" id="detail-1" inert><div><p>Перед сохранением в PostgreSQL сервер шифрует каждый пароль с помощью AES-GCM.</p></div></div></div>
-          <div class="detail"><button class="detail-toggle press" aria-expanded="false" aria-controls="detail-2"><span>Проверка мастер-пароля</span><span class="plus" aria-hidden="true"></span></button><div class="fold" id="detail-2" inert><div><p>Для проверки мастер-пароля используется хеш Argon2id. Сервер также проверяет сессию пользователя перед выдачей пароля записи.</p></div></div></div>
-          <div class="detail"><button class="detail-toggle press" aria-expanded="false" aria-controls="detail-3"><span>Что доступно в демо</span><span class="plus" aria-hidden="true"></span></button><div class="fold" id="detail-3" inert><div><p>В демо можно заменить слабый пароль у «Почты» и проверить результат в разделе «Безопасность». После выхода учебные записи вернутся к исходному состоянию.</p></div></div></div>
+          <div class="detail">
+            <button class="detail-toggle press" aria-expanded="false" aria-controls="detail-1">Как найти повторяющиеся пароли?<span class="plus" aria-hidden="true"></span></button>
+            <div class="fold" id="detail-1" inert><div><p>Откройте «Безопасность» в демо. У учебного портала и доски задач один пароль. Смените его у одной записи, и обе исчезнут из списка повторов.</p></div></div>
+          </div>
+          <div class="detail">
+            <button class="detail-toggle press" aria-expanded="false" aria-controls="detail-2">Зачем нужен мастер-пароль?<span class="plus" aria-hidden="true"></span></button>
+            <div class="fold" id="detail-2" inert><div><p>С ним вы входите в хранилище. Чтобы показать или скопировать пароль от сайта, введите мастер-пароль ещё раз.</p></div></div>
+          </div>
+          <div class="detail">
+            <button class="detail-toggle press" aria-expanded="false" aria-controls="detail-3">Где хранятся записи?<span class="plus" aria-hidden="true"></span></button>
+            <div class="fold" id="detail-3" inert><div><p>В демо записи живут до выхода или перезагрузки вкладки. В локальной версии сервер на FastAPI шифрует пароли с помощью AES-GCM и сохраняет их в PostgreSQL.</p></div></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="formats" aria-labelledby="formats-title">
-      <div class="section-head enter"><p class="kicker ruled">Форматы и стоимость</p><h2 id="formats-title">Как попробовать проект</h2></div>
-      <div class="offer-grid">
-        <article class="offer enter"><p class="kicker">В браузере</p><h3>Демонстрация</h3><p>Откройте готовое хранилище с учебными записями. Данные для входа указаны на странице демо.</p><div><strong>Бесплатно</strong><a class="text-link" href="demo/">Открыть демо</a></div></article>
-        <article class="offer enter" id="account">
-          <p class="kicker">На своём компьютере</p><h3>Личное хранилище</h3>
-          <p data-install-link>Запустите SnowWard в Docker на своём компьютере. На экране входа можно создать аккаунт или войти с мастер-паролем.</p>
-          <p data-vault-link>Войдите с мастер-паролем. Если вы здесь впервые, создайте аккаунт.</p>
-          <div class="account-links" data-install-link><a class="text-link" href="https://github.com/snoww17/password-manager#запуск-в-docker">Как запустить Docker</a><a class="text-link" href="http://127.0.0.1:4197/vault/">Открыть локальное хранилище</a></div>
-          <div class="account-links" data-vault-link><a class="text-link" href="vault/">Войти</a><a class="text-link" href="vault/?register=1">Создать аккаунт</a></div>
+    <section class="section formats" id="formats" aria-labelledby="formats-title">
+      <div class="section-head enter">
+        <h2 id="formats-title">Запуск Snow<i>Ward</i></h2>
+        <p>Обе версии бесплатны.</p>
+        <a class="text-link" href="demo/api.html">Документация API</a>
+      </div>
+      <div class="options enter">
+        <article class="option">
+          <h3>Демо в браузере</h3>
+          <p>Пять учебных записей и короткий тур. Регистрация не нужна.</p>
+          <a class="text-link" href="demo/">Открыть демо</a>
+        </article>
+        <article class="option" id="account">
+          <h3>Личное хранилище</h3>
+          <p data-install-link>Запустите проект через Docker Compose, откройте хранилище и создайте аккаунт со своим мастер-паролем.</p>
+          <p data-vault-link>Войдите с мастер-паролем или создайте аккаунт на этом компьютере.</p>
+          <div class="account-links" data-install-link>
+            <a class="text-link" href="https://github.com/snoww17/password-manager#запуск-в-docker">Инструкция по запуску</a>
+            <a class="text-link" href="http://127.0.0.1:4197/vault/">Открыть локально</a>
+          </div>
+          <div class="account-links" data-vault-link>
+            <a class="text-link" href="vault/">Войти</a>
+            <a class="text-link" href="vault/?register=1">Создать аккаунт</a>
+          </div>
         </article>
       </div>
     </section>
     <section class="section contact enter" id="contact" aria-labelledby="contact-title">
-      <p class="kicker ruled">Контакты</p>
       <h2 id="contact-title">Связаться с автором</h2>
       <a class="button primary press contact-write" href="https://vk.ru/ketachii">Написать автору</a>
       <div class="contact-copy">
         <p data-local-contact>Напишите мне во ВКонтакте или оставьте вопрос в форме.</p>
-        <p data-public-contact>По вопросам о SnowWard пишите мне во ВКонтакте.</p>
+        <p data-public-contact>Вопросы и предложения по SnowWard жду во ВКонтакте.</p>
         <a class="text-link" href="https://github.com/snoww17">Профиль автора на GitHub</a>
       </div>
       <form class="contact-form" data-local-contact method="post" action="/api/inquiries">
@@ -127,6 +138,9 @@
     </section>
   </div>
 </main>
-<footer><div class="wrap foot-inner"><a class="brand" href="index.html#top"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>SnowWard</span></a><span>Губин А. С. · Учебный проект</span><a class="text-link" href="https://github.com/snoww17/password-manager">Репозиторий проекта</a></div></footer>
+<footer class="wrap foot-inner">
+  <span>Учебный проект Губина А. С. <span class="signature">/ snoww</span></span>
+  <a href="#top">Наверх<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</footer>
 </body>
 </html>
