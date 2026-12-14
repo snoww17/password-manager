@@ -47,16 +47,14 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
 .actions .text-link { padding-block: .8rem }
 .actions .icon { width: 1.3rem; height: 1.3rem; transition: transform 320ms var(--ease) }
 .actions .button:hover .icon { transform: translateX(4px) }
-.press { transition: transform 200ms var(--ease), background-color 240ms, border-color 240ms }
-.press:active { transform: translateY(1px) scale(.99) }
-.press.pulse { animation: click-feedback 300ms var(--ease) }
-@keyframes click-feedback { 30% { transform: translateY(1px) scale(.985) } }
+.press { transition: transform 170ms var(--ease), background-color 150ms, border-color 150ms, color 150ms }
+.press:active { transform: translateY(1px) scale(.987); transition-duration: 55ms }
 
 .hero-art {
   position: absolute; inset: 0 -10% 0 42%; display: grid; place-items: center;
   pointer-events: none; --stone-mask: linear-gradient(90deg, transparent, #000 28%, #000 87%, transparent);
 }
-.hero-art::before, .hero-art::after { mask-image: var(--stone-mask) }
+.hero-art::before { mask-image: var(--stone-mask) }
 .hero-art .stone img { opacity: 0 }
 .hero-art::before {
   content: ""; position: absolute; inset: 0; z-index: 1; mix-blend-mode: overlay; opacity: .35;
@@ -102,7 +100,6 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
   .opening-demo .snowflake { animation: turn-flake 390ms var(--ease) both }
   .opening-demo .stone { animation: press-stone 680ms ease-in-out both }
   .opening-demo .stone img { animation: reveal-print 720ms cubic-bezier(.42,0,.26,1) both }
-  .opening-demo::after { animation: clear-shade 580ms ease-out both }
   @keyframes press-lock {
     0% { transform: scale(1) }
     32% { opacity: 1 }
@@ -118,13 +115,14 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
     47% { opacity: 1 }
     100% { mask-size: 100% 100%; opacity: 1 }
   }
-  @keyframes clear-shade { to { opacity: 0 } }
-  .hero-art::after {
-    content: ""; position: absolute; inset: 0;
-    background: radial-gradient(ellipse 42% 130% at var(--light-x,8%) 40%,transparent 12%,color-mix(in srgb,var(--base) 30%,transparent) 100%);
+  .hero-art .stone::after {
+    inset-inline: -50%; transform: translateX(var(--light-shift, -21%));
+    background: radial-gradient(ellipse 21% 130% at 50% 40%,transparent 12%,color-mix(in srgb,var(--base) 34%,transparent) 100%);
+    transition: opacity 210ms ease-out;
   }
-  .hero-copy { animation: hero-in 700ms var(--ease) both }
-  .password-dots { animation: type-dots .75s steps(6,end) .24s both }
+  .opening-demo .stone::after { opacity: 0 }
+  .hero-copy { animation: hero-in 400ms var(--ease) both }
+  .password-dots { animation: type-dots 480ms var(--ease) 80ms both }
   @keyframes hero-in { from { opacity: .15; transform: translateY(9px) } }
   @keyframes type-dots { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
 }
@@ -159,6 +157,21 @@ h2 { font-size: clamp(2.15rem,3.8vw,3.75rem); line-height: 1.1; letter-spacing: 
     transform: translateX(calc((var(--row-reveal, 1) - 1) * 10px));
     opacity: calc(.74 + .26 * var(--row-reveal, 1));
   }
+  @supports (animation-timeline: view()) and (animation-range: exit 0% exit 75%) {
+    .hero-art { view-timeline-name: --cover }
+    .hero-art .stone::after {
+      animation: sweep linear both;
+      animation-timeline: --cover;
+      animation-range: exit 0% exit 75%;
+    }
+    .vault-sample li {
+      animation: row-in linear both;
+      animation-timeline: view();
+      animation-range: cover 8% cover 27%;
+    }
+    @keyframes sweep { from { transform: translateX(-21%) } to { transform: translateX(21%) } }
+    @keyframes row-in { from { transform: translateX(-10px); opacity: .74 } to { transform: none; opacity: 1 } }
+  }
 }
 .text-link { display: inline-block; font-size: .94rem; text-decoration: underline; text-underline-offset: .32em; text-decoration-color: var(--accent); padding-block: .25rem; transition: color .25s, text-decoration-color .25s }
 .text-link:hover { text-decoration-color: currentColor; color: var(--muted) }
@@ -171,7 +184,7 @@ h2 { font-size: clamp(2.15rem,3.8vw,3.75rem); line-height: 1.1; letter-spacing: 
 .plus::before,.plus::after { content: ""; display: block; position: absolute; top: 6px; width: 14px; height: 1.5px; background: var(--accent) }
 .plus::after { transform: rotate(90deg); transition: transform 220ms var(--ease) }
 [aria-expanded="true"] .plus::after { transform: rotate(0) }
-.fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 260ms var(--ease), opacity 260ms }
+.fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 205ms var(--ease), opacity 155ms ease-out }
 .fold.open { grid-template-rows: 1fr; opacity: 1 }
 .fold>div { overflow: hidden; min-height: 0 }
 .fold p { padding-bottom: 1rem; color: var(--muted); max-width: 56ch }
@@ -198,7 +211,7 @@ h2 { font-size: clamp(2.15rem,3.8vw,3.75rem); line-height: 1.1; letter-spacing: 
 .foot-inner a { display: inline-flex; align-items: center; min-height: 44px; gap: .5rem }
 .foot-inner a:hover { color: var(--paper) }
 .foot-inner .icon { transform: rotate(-90deg); width: 1rem }
-.arrive { animation: enter-section 600ms var(--ease) both }
+.arrive { animation: enter-section 380ms var(--ease) both }
 @keyframes enter-section { from { opacity: .15; transform: translateY(10px) } to { opacity: 1; transform: translateY(0) } }
 
 @media(max-width: 960px) {

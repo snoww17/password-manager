@@ -131,8 +131,8 @@ function show(screen) {
   state.screen = screen;
   state.navigation += 1;
   for (const id of screens) $(id).hidden = id !== screen;
-  $(`${screen}-title`).focus();
-  window.scrollTo(0, 0);
+  $(`${screen}-title`).focus({ preventScroll: true });
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   return state.navigation;
 }
 

@@ -15,6 +15,7 @@
   --deep: color-mix(in srgb, var(--base) 30%, white);
   --line: color-mix(in srgb, var(--paper) 32%, var(--base));
 }
+a, button, summary { touch-action: manipulation }
 .mode-switch {
   appearance: none; flex: 0 0 auto; display: grid; place-items: center;
   min-width: 64px; min-height: 44px; margin: 0; padding: 3px 0;

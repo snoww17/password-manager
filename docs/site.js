@@ -47,6 +47,7 @@ if (cover) {
   });
 
   const sampleRows = Array.from(document.querySelectorAll(".vault-sample li"));
+  const nativeScroll = CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: exit 0% exit 75%");
   let frame = 0;
   const clamp = value => Math.max(0, Math.min(1, value));
 
@@ -56,11 +57,13 @@ if (cover) {
     const listTop = sampleRows[0]?.getBoundingClientRect().top;
     const startTop = Math.min(bounds.top + window.scrollY, window.innerHeight * .74);
     const progress = clamp((startTop - bounds.top) / Math.max(1, startTop + bounds.height * .32));
-    cover.style.setProperty("--light-x", (8 + 84 * progress).toFixed(2) + "%");
+    const shift = (42 * progress - 21).toFixed(2) + "%";
+    if (cover.style.getPropertyValue("--light-shift") !== shift) cover.style.setProperty("--light-shift", shift);
     sampleRows.forEach((row, i) => {
       // Stagger the rows evenly even when the interactive first row wraps.
       const reveal = clamp((.90 - listTop / window.innerHeight - i * .075) / .22);
-      row.style.setProperty("--row-reveal", reveal.toFixed(3));
+      const value = reveal.toFixed(3);
+      if (row.style.getPropertyValue("--row-reveal") !== value) row.style.setProperty("--row-reveal", value);
     });
   }
 
@@ -83,8 +86,10 @@ if (cover) {
     schedulePaint();
   }
 
-  reduced.addEventListener("change", syncMotion);
-  syncMotion();
+  if (!nativeScroll) {
+    reduced.addEventListener("change", syncMotion);
+    syncMotion();
+  }
 }
 
 if ("IntersectionObserver" in window) {
@@ -104,13 +109,6 @@ document.querySelectorAll(".detail-toggle").forEach(button => {
     panel.inert = !open;
     panel.classList.toggle("open", open);
   });
-});
-document.addEventListener("click", event => {
-  const button = event.target.closest(".press");
-  if (!button || reduced.matches) return;
-  button.classList.remove("pulse");
-  void button.offsetWidth;
-  button.classList.add("pulse");
 });
 const form = document.querySelector(".contact-form");
 if (form) {

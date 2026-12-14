@@ -56,9 +56,9 @@ main { width: min(1240px,89%); margin: 0 auto; padding: clamp(1.5rem,4.1vw,4rem)
 .page-head p { margin-top: 6px; }
 .muted, .hint { color: var(--muted); }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: clamp(1.05rem,3vw,2.25rem) }
-main > section:not([hidden]) { animation: surface-in 240ms ease-out both; }
+main > section:not([hidden]) { animation: surface-in 185ms var(--ease) both }
 @keyframes surface-in {
-  from { opacity: .7; transform: translateY(5px); }
+  from { opacity: .78; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
 .narrow { max-width: 800px; margin-inline: auto }
@@ -82,8 +82,13 @@ form > .message { margin-top: 1rem }
 .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: .45rem; padding: .6rem 1rem; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--paper); font-weight: 600; line-height: 1.25; text-align: center }
 .button-primary { background: var(--paper); color: var(--base); border-color: var(--paper) }
 .button-primary:hover { background: var(--accent); border-color: var(--accent) }
-.button { transition: transform 140ms var(--ease), background-color 140ms, border-color 140ms }
-.button:active { transform: translateY(1px) scale(.98) }
+.button, .entry-button, .site-home, #fill-demo {
+  transition: transform 170ms var(--ease), background-color 140ms, border-color 140ms, color 140ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.button, .site-home, #fill-demo):active { transform: translateY(1px) scale(.987); transition-duration: 55ms }
+  .entry-button:active { transform: scale(.995); transition-duration: 55ms; background-color: var(--panel) }
+}
 .button-quiet, .button-back, .button-outline { border-color: var(--field-line) }
 .button-quiet:hover, .button-back:hover, .button-outline:hover { background: var(--base); border-color: var(--accent) }
 .button-back { padding-left: 0; border-color: transparent; margin-bottom: 9px; color: var(--accent); }
