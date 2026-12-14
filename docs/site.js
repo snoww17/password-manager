@@ -10,12 +10,13 @@ if (cover) {
   function paintScroll() {
     frame = 0;
     const bounds = cover.getBoundingClientRect();
-    const rowTops = sampleRows.map(row => row.getBoundingClientRect().top);
+    const listTop = sampleRows[0]?.getBoundingClientRect().top;
     const startTop = Math.min(bounds.top + window.scrollY, window.innerHeight * .74);
     const progress = clamp((startTop - bounds.top) / Math.max(1, startTop + bounds.height * .32));
     cover.style.setProperty("--light-x", (8 + 84 * progress).toFixed(2) + "%");
     sampleRows.forEach((row, i) => {
-      const reveal = clamp((window.innerHeight * .90 - rowTops[i]) / (window.innerHeight * .22));
+      // Stagger the rows evenly even when the interactive first row wraps.
+      const reveal = clamp((.90 - listTop / window.innerHeight - i * .075) / .22);
       row.style.setProperty("--row-reveal", reveal.toFixed(3));
     });
   }
