@@ -231,6 +231,23 @@ a.button { text-decoration: none; }
 .reference, .narrow { min-width: 0 }
 .reference .routes dt { overflow-wrap: anywhere }
 .vault-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem }
+.snowward-tour.driver-popover {
+  background: var(--panel); color: var(--paper); border: 1px solid var(--field-line);
+  padding: 1.1rem; min-width: 0; width: min(20rem, 92vw); max-width: 92vw;
+}
+.snowward-tour .driver-popover-title { font: 1.36rem/1.2 var(--serif); padding-right: 1.2rem }
+.snowward-tour .driver-popover-description { color: var(--muted); font: .94rem/1.5 var(--sans); padding-top: .35rem }
+.snowward-tour .driver-popover-close-btn { color: var(--paper); height: 40px; width: 40px; font-size: 1.35rem }
+.snowward-tour .driver-popover-footer button {
+  font: 600 .88rem var(--sans); min-height: 42px; padding: .5rem .85rem;
+  background: var(--base); color: var(--paper); border: 1px solid var(--line); text-shadow: none;
+}
+.snowward-tour .driver-popover-footer .driver-popover-next-btn { color: var(--base); background: var(--paper) }
+.snowward-tour button:is(:hover, :focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+.snowward-tour .driver-popover-arrow { display: none }
+@media (min-width: 620px) and (max-width: 950px) {
+  #vault .page-head { grid-template-columns: minmax(0, 1fr) }
+}
 .security-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; align-items: start }
 .issue-card header { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem }
 .issue-card > .muted { margin-block: .7rem 1.25rem }

@@ -8,6 +8,7 @@ const $ = (id) => document.getElementById(id);
 const screens = ['auth', 'vault', 'detail', 'editor', 'security'];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let listMotion;
+let tour;
 const state = {
   token: null,
   screen: 'auth',
@@ -97,6 +98,7 @@ function message(id, value = '', type = 'success') {
 }
 
 function show(screen) {
+  tour?.close();
   stopListMotion();
   clearAvatars();
   $('detail-avatar').replaceChildren();
@@ -355,6 +357,7 @@ function renderIssues(group, ids, entries) {
 
 async function openSecurity(notice = '') {
   const navigation = show('security');
+  $('security-tour').hidden = true;
   $('security-results').hidden = true;
   $('security-retry').hidden = true;
   message('security-message', 'Проверяем записи…', 'loading');
@@ -364,7 +367,9 @@ async function openSecurity(notice = '') {
     const entries = new Map(records.map((entry) => [entry.id, entry]));
     for (const group of ['weak', 'reused']) renderIssues(group, report[group], entries);
     $('security-results').hidden = false;
+    $('security-tour').hidden = false;
     message('security-message', notice);
+    return report;
   } catch (error) {
     if (navigation !== state.navigation) return;
     $('security-retry').hidden = false;
@@ -496,6 +501,7 @@ $('generate').addEventListener('click', () => {
       $('entry-password').value = result.password;
       updateStrength();
       message('generator-message', 'Пароль подставлен в поле формы.');
+      if (tour?.pointingAt('generate')) tour.showSave();
     } catch (error) {
       if (navigation === state.navigation) message('generator-message', describeError(error), 'error');
     }
@@ -507,6 +513,7 @@ $('entry-form').addEventListener('submit', (event) => {
   const fields = new FormData(event.currentTarget);
   const body = { service: fields.get('service').trim(), login: fields.get('login').trim() };
   const editing = state.editing;
+  const guided = tour?.pointingAt('save');
   const password = fields.get('password');
   if (!body.service || !body.login) {
     message('editor-message', 'Заполните название сервиса и логин.', 'error');
@@ -524,8 +531,10 @@ $('entry-form').addEventListener('submit', (event) => {
         body,
       });
       if (navigation === state.navigation) {
-        if (state.fixing) await openSecurity('Запись сохранена. Проверка обновлена.');
-        else await openDetail(saved.id, editing ? 'Изменения сохранены.' : 'Запись добавлена.');
+        if (state.fixing) {
+          const report = await openSecurity('Запись сохранена. Проверка обновлена.');
+          if (guided && report) tour.showResult(report);
+        } else await openDetail(saved.id, editing ? 'Изменения сохранены.' : 'Запись добавлена.');
       }
     } catch (error) {
       if (navigation === state.navigation) message('editor-message', describeError(error), 'error');
@@ -655,6 +664,19 @@ $('delete-dialog').addEventListener('close', (event) => {
 });
 
 if (demoMode) {
+  $('start-tour').hidden = false;
+  async function beginTour() {
+    if (state.screen === 'vault' && !await openSecurity()) return;
+    const navigation = state.navigation;
+    try {
+      tour ??= await import('./tour.js');
+      if (navigation === state.navigation && state.screen === 'security') tour.start();
+    } catch {
+      if (navigation === state.navigation) message('security-message', 'Не удалось открыть подсказки. Повторите попытку.', 'error');
+    }
+  }
+  $('start-tour').addEventListener('click', beginTour);
+  $('security-tour').addEventListener('click', beginTour);
   $('demo-notice').hidden = false;
   $('demo-credentials').hidden = false;
   $('auth-description').hidden = true;

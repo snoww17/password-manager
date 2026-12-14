@@ -10,6 +10,7 @@
   <meta name="description" content="Учебный менеджер паролей.">
   <title>Хранилище — SnowWard</title>
   <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="./driver.css">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
@@ -87,6 +88,7 @@
           <h1 id="vault-title" tabindex="-1">Хранилище</h1>
         </div>
         <div class="vault-actions">
+          <button id="start-tour" class="button button-quiet" type="button" hidden>Начать тур</button>
           <button id="security-open" class="button button-outline" type="button" hidden>Безопасность</button>
           <button id="new-entry" class="button button-primary" type="button"><span class="plus" aria-hidden="true">+</span> Новая запись</button>
         </div>
@@ -109,7 +111,10 @@
 
     <section id="security" aria-labelledby="security-title" hidden>
       <button id="security-back" class="button button-back" type="button"><span aria-hidden="true">←</span> К хранилищу</button>
-      <div class="page-head"><div><h1 id="security-title" tabindex="-1">Безопасность</h1></div></div>
+      <div class="page-head">
+        <h1 id="security-title" tabindex="-1">Безопасность</h1>
+        <button id="security-tour" class="button button-quiet" type="button" hidden>Начать тур</button>
+      </div>
       <p id="security-message" class="message" role="status" hidden></p>
       <button id="security-retry" class="button button-outline" type="button" hidden>Повторить проверку</button>
       <div id="security-results" class="security-grid" hidden>
