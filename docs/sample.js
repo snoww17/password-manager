@@ -1,6 +1,6 @@
 import { animate } from './preview-motion.js';
 import { createElement, Mail, GraduationCap, MessagesSquare } from './demo/lucide.js';
-import { scoreEntries, isWeak, stopEstimator } from './demo/strength.js';
+import { scoreEntries, isWeak, prepareEstimator, stopEstimator } from './demo/strength.js?v=dae62013';
 
 const button = document.querySelector('#sample-fix');
 const grade = document.querySelector('#sample-grade');
@@ -36,11 +36,12 @@ function present(next, label, status, score) {
 button.addEventListener('click', async () => {
   if (step === 'fix') {
     present('generate', 'Сгенерировать', 'Создайте новый пароль для «Почты».', 0);
+    prepareEstimator();
   } else if (step === 'generate') {
     button.disabled = true;
     grade.textContent = 'Проверяем новый пароль…';
     try {
-      const { generate } = await import('./demo/demo.js?v=2');
+      const { generate } = await import('./demo/demo.js?v=4ad231fa');
       draft = generate({ length: 20, groups: ['lower', 'upper', 'digits', 'symbols'] }).password;
       const [score] = await scoreEntries([{ ...mail, password: draft }]);
       if (isWeak(score)) present('generate', 'Сгенерировать', 'Попробуйте другой пароль.', score);

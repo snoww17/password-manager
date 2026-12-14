@@ -5,7 +5,7 @@ import {
   createElement, Search, Eye, EyeOff, Copy, Pencil, Trash2, Plus, ShieldCheck,
   Dices, Save, ChevronRight, CircleHelp,
 } from './lucide.js';
-import { scoreEntries, stopEstimator } from './strength.js';
+import { scoreEntries, prepareEstimator, stopEstimator } from './strength.js?v=dae62013';
 import { avatarChanges, avatarIcon, clearAvatarPicker, clearAvatars, openAvatarPicker, showAvatar } from './avatars.js';
 
 const $ = (id) => document.getElementById(id);
@@ -40,7 +40,7 @@ let confirmation;
 let strengthTimer;
 let strengthRequest = 0;
 const strengthLabels = ['Очень слабый', 'Слабый', 'Недостаточно надёжный', 'Надёжный', 'Очень надёжный'];
-const demoApi = demoMode ? (await import('./demo.js?v=2')).demoApi : null;
+const demoApi = demoMode ? (await import('./demo.js?v=4ad231fa')).demoApi : null;
 $('security-open').hidden = !demoMode;
 
 class ApiError extends Error {
@@ -195,6 +195,7 @@ async function openVault(username, token) {
   $('username').textContent = username;
   $('account').hidden = false;
   await openList();
+  if (demoMode && state.token === token) prepareEstimator();
 }
 
 async function openList(notice = '', removedId = null) {
@@ -419,6 +420,7 @@ function updateStrength() {
 }
 
 function openEditor(entry = null, fixing = false) {
+  prepareEstimator();
   state.editing = entry;
   state.fixing = fixing;
   $('entry-form').reset();

@@ -11,24 +11,34 @@ export function stopEstimator() {
   pending.clear();
 }
 
+function getEstimator() {
+  if (worker) return worker;
+  worker = new Worker(new URL('./strength-estimator.js', import.meta.url));
+  worker.onmessage = ({ data: { id, scores, error } }) => {
+    const request = pending.get(id);
+    if (!request) return;
+    pending.delete(id);
+    if (error) request.reject(unavailable());
+    else request.resolve(scores);
+  };
+  worker.onerror = stopEstimator;
+  worker.onmessageerror = stopEstimator;
+  return worker;
+}
+
+// Подготовка загружает только словари. Записи передаются при самой проверке.
+export function prepareEstimator() {
+  if (navigator.connection?.saveData) return;
+  try { getEstimator(); } catch { /* Повторим при первом запросе оценки. */ }
+}
+
 export function scoreEntries(entries) {
   if (!entries.length) return Promise.resolve([]);
   return new Promise((resolve, reject) => {
-    if (!worker) {
-      worker = new Worker(new URL('./strength-estimator.js', import.meta.url));
-      worker.onmessage = ({ data: { id, scores, error } }) => {
-        const request = pending.get(id);
-        if (!request) return;
-        pending.delete(id);
-        if (error) request.reject(unavailable());
-        else request.resolve(scores);
-      };
-      worker.onerror = stopEstimator;
-      worker.onmessageerror = stopEstimator;
-    }
+    const estimator = getEstimator();
     const id = ++sequence;
     pending.set(id, { resolve, reject });
-    worker.postMessage({ id, entries: entries.map(({ service, login, password }) => ({ service, login, password })) });
+    estimator.postMessage({ id, entries: entries.map(({ service, login, password }) => ({ service, login, password })) });
   });
 }
 

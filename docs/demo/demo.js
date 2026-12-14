@@ -1,4 +1,4 @@
-import { scoreEntries, isWeak } from './strength.js';
+import { scoreEntries, isWeak } from './strength.js?v=dae62013';
 import { DEMO_PASSWORD } from './credentials.js';
 
 const alphabets = {
