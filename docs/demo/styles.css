@@ -63,9 +63,12 @@ main > section:not([hidden]) { animation: surface-in 240ms ease-out both; }
 }
 .narrow { max-width: 800px; margin-inline: auto }
 .auth-screen { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); align-items: stretch; border-block: 1px solid var(--line) }
-.auth-art { position: relative; isolation: isolate; display: flex; align-items: end; overflow: hidden; background: #252525; color: #faf8f3 }
-.auth-art img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 36% }
-.auth-art::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg,#101010f5,#101010b0 22%,transparent 67%) }
+.auth-art { position: relative; isolation: isolate; display: flex; align-items: end; color: var(--paper) }
+.auth-art .stone { z-index: -2 }
+.auth-art::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: linear-gradient(0deg, var(--base), color-mix(in srgb, var(--base) 76%, transparent) 28%, transparent 70%);
+}
 .auth-art h1 { max-width: 13ch; margin: clamp(1.25rem,3.8vw,3.8rem); font-size: clamp(2.4rem,5.6vw,5.25rem); line-height: 1.02; text-wrap: balance }
 .auth-panel { width: min(100%,32rem); margin: auto; padding: clamp(1.6rem,3.6vw,3.5rem) clamp(1.2rem,4vw,4rem) }
 .auth-panel form { margin-top: 20px; }
@@ -282,8 +285,12 @@ input[type="file"] { max-width: 100% }
   .top-inner { min-height: 64px }
   .auth-screen { grid-template-columns: 1fr }
   .auth-panel { width: min(100%,32rem); padding: 1.4rem 0 }
-  .auth-art { min-height: clamp(10rem,29vw,14rem) }
-  .auth-art img { object-position: center 42% }
+  .auth-art { min-height: clamp(10rem,29vw,14rem); background: var(--base) }
+  .auth-art::before { background: linear-gradient(90deg, var(--base), color-mix(in srgb, var(--base) 75%, transparent) 43%, transparent 88%) }
+  .auth-art .stone {
+    left: 70%; width: max(65%, 15rem, 150cqh);
+    mask-image: linear-gradient(90deg, transparent, #000 27%);
+  }
 }
 @media (max-width: 380px) {
   .top-inner { gap: .35rem; width: calc(100% - 1.5rem) }
