@@ -1,4 +1,4 @@
-import { demoMode } from './config.js';
+import { demoMode } from './config.js?v=6750e46d';
 import { createSearch } from './entry-search.js';
 import { autoAnimate } from './auto-animate.js';
 import {
@@ -678,8 +678,6 @@ $('delete-dialog').addEventListener('close', (event) => {
 });
 
 if (demoMode) {
-  const { setupDemoLogin } = await import('./credentials.js');
-  setupDemoLogin();
   $('start-tour').hidden = false;
   async function beginTour() {
     if (state.screen === 'vault' && !await openSecurity()) return;
@@ -693,10 +691,7 @@ if (demoMode) {
   }
   $('start-tour').addEventListener('click', beginTour);
   $('security-tour').addEventListener('click', beginTour);
-  $('demo-notice').hidden = false;
-  $('demo-credentials').hidden = false;
-  $('auth-description').hidden = true;
-  $('auth-toggle').hidden = true;
+  $('fill-demo').disabled = false;
   $('fill-demo').addEventListener('click', () => {
     $('auth-user').value = $('demo-login-name').textContent;
     $('auth-password').value = $('demo-login-password').textContent;

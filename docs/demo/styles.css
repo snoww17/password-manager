@@ -56,7 +56,7 @@ main { width: min(1240px,89%); margin: 0 auto; padding: clamp(1.5rem,4.1vw,4rem)
 .page-head p { margin-top: 6px; }
 .muted, .hint { color: var(--muted); }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: clamp(1.05rem,3vw,2.25rem) }
-main > section:not([hidden]) { animation: surface-in 185ms var(--ease) both }
+main > section:not(#auth, [hidden]) { animation: surface-in 185ms var(--ease) both }
 @keyframes surface-in {
   from { opacity: .78; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
