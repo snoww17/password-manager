@@ -90,7 +90,7 @@ form > .message { margin-top: 1rem }
 .button-danger { color: var(--danger); border-color: var(--danger); }
 .button-danger:hover { background: var(--base); }
 .button-danger-solid { background: var(--danger); color: var(--base); }
-.plus { font-size: 1.22rem; line-height: .85; }
+.action-icon { width: 1.1rem; height: 1.1rem; flex-shrink: 0; pointer-events: none }
 .actions { display: grid; gap: 9px; margin-top: 19px; }
 
 label, legend { display: block; font-size: .91rem; font-weight: 650; margin: 0 0 6px; }
@@ -104,9 +104,7 @@ input:autofill { color-scheme: inherit; }
 .list-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.25rem; padding-block: 1rem }
 .count { font: .85rem/1.5 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums }
 .search-field { position: relative; flex: 0 1 27rem; min-width: 0 }
-.search-field::before, .search-field::after { content: ""; position: absolute; pointer-events: none; color: var(--muted) }
-.search-field::before { width: .68rem; height: .68rem; top: .85rem; left: .85rem; border: 1.5px solid; border-radius: 50% }
-.search-field::after { width: .42rem; top: 1.7rem; left: 1.5rem; border-top: 1.5px solid; transform: rotate(45deg) }
+.search-field .action-icon { position: absolute; top: 50%; left: .8rem; transform: translateY(-50%); color: var(--muted) }
 .search-field #search { padding-left: 2.45rem }
 .entry-columns { display: none }
 .entry-list { margin: 0; padding: 0; list-style: none; }
@@ -118,7 +116,7 @@ input:autofill { color-scheme: inherit; }
 .entry-name, .entry-login { display: block; overflow-wrap: anywhere; }
 .entry-name { font-weight: 600; }
 .entry-login { color: var(--muted); font: .86rem/1.55 ui-monospace, Consolas, monospace }
-.entry-arrow { font-size: 1.45rem; line-height: 1; color: var(--muted); padding: 0 4px; }
+.entry-arrow { width: 1.15rem; height: 1.15rem; color: var(--muted) }
 .entry-arrow { transition: transform 160ms var(--ease) }
 .entry-button:is(:hover, :focus-visible) .entry-arrow { transform: translateX(3px) }
 .message[data-type="success"]:is(#list-message, #detail-message, #security-message)::before {
@@ -267,6 +265,11 @@ a.button { text-decoration: none; }
 .strength-track .filled::after { transform: scaleX(1) }
 input[type="file"] { max-width: 100% }
 @media (max-width: 750px) {
+  .vault-actions .button { flex: 1 1 auto; padding-inline: .65rem; font-size: .9rem }
+  #start-tour { order: 2 }
+  #new-entry { order: -1 }
+  #show-input { padding-inline: .6rem }
+  .issue-list .button { padding-inline: .7rem; font-size: .9rem }
   .top-inner,main { width: calc(100% - 2.25rem) }
   .top-inner { min-height: 64px }
   .auth-screen { grid-template-columns: 1fr }

@@ -1,10 +1,25 @@
 import { demoMode } from './config.js';
 import { createSearch } from './entry-search.js';
 import { autoAnimate } from './auto-animate.js';
+import {
+  createElement, Search, Eye, EyeOff, Copy, Pencil, Trash2, Plus, ShieldCheck,
+  Dices, Save, ChevronRight, CircleHelp,
+} from './lucide.js';
 import { scoreEntries, stopEstimator } from './strength.js';
 import { avatarChanges, avatarIcon, clearAvatarPicker, clearAvatars, openAvatarPicker, showAvatar } from './avatars.js';
 
 const $ = (id) => document.getElementById(id);
+function icon(shape) {
+  return createElement(shape, { class: 'action-icon', 'aria-hidden': 'true', 'stroke-width': 1.75 });
+}
+
+for (const [id, shape] of Object.entries({
+  'start-tour': CircleHelp, 'security-tour': CircleHelp, 'security-open': ShieldCheck,
+  'new-entry': Plus, 'show-password': Eye, 'copy-password': Copy, 'edit-entry': Pencil,
+  'delete-entry': Trash2, generate: Dices, save: Save,
+})) $(id).prepend(icon(shape));
+$('search').before(icon(Search));
+
 const screens = ['auth', 'vault', 'detail', 'editor', 'security'];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let listMotion;
@@ -225,10 +240,7 @@ function entryButton(entry, position, active) {
   login.textContent = entry.login;
   info.append(name, login);
 
-  const arrow = document.createElement('span');
-  arrow.className = 'entry-arrow';
-  arrow.setAttribute('aria-hidden', 'true');
-  arrow.textContent = '›';
+  const arrow = createElement(ChevronRight, { class: 'entry-arrow', 'aria-hidden': 'true' });
   button.append(icon, info, arrow);
   item.append(button);
   return item;
@@ -328,7 +340,7 @@ async function openDetail(id, notice = '') {
 function setPasswordVisible(visible) {
   $('entry-password').type = visible ? 'text' : 'password';
   $('show-input').setAttribute('aria-pressed', String(visible));
-  $('show-input').textContent = visible ? 'Скрыть' : 'Показать';
+  $('show-input').replaceChildren(icon(visible ? EyeOff : Eye), visible ? 'Скрыть' : 'Показать');
 }
 
 function renderIssues(group, ids, entries) {
@@ -344,7 +356,7 @@ function renderIssues(group, ids, entries) {
     const fix = document.createElement('button');
     fix.type = 'button';
     fix.className = 'button button-outline';
-    fix.textContent = 'Исправить';
+    fix.append(icon(Pencil), 'Исправить');
     fix.setAttribute('aria-label', 'Исправить пароль: ' + entry.service + ', ' + entry.login);
     fix.addEventListener('click', () => openEditor(entry, true));
     row.append(info, fix);
@@ -547,7 +559,7 @@ function hidePassword() {
   $('password-value').textContent = '';
   $('password-value').hidden = true;
   $('password-mask').hidden = false;
-  $('show-password').textContent = 'Показать пароль';
+  $('show-password').replaceChildren(icon(Eye), 'Показать пароль');
   $('show-password').setAttribute('aria-pressed', 'false');
 }
 
@@ -555,7 +567,7 @@ function showPassword(password) {
   $('password-value').textContent = password;
   $('password-value').hidden = false;
   $('password-mask').hidden = true;
-  $('show-password').textContent = 'Скрыть пароль';
+  $('show-password').replaceChildren(icon(EyeOff), 'Скрыть пароль');
   $('show-password').setAttribute('aria-pressed', 'true');
   passwordTimer = setTimeout(hidePassword, 15000);
 }
