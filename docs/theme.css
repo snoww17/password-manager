@@ -29,12 +29,12 @@ a, button, summary { touch-action: manipulation }
 .mode-track::before {
   content: ""; position: absolute; z-index: -1; top: 3px; left: 3px;
   width: 28px; height: 28px; background: var(--paper); border-radius: 50%;
-  transition: transform 280ms var(--ease),background-color 220ms;
+  transition: transform 200ms var(--ease), background-color 155ms;
 }
 .mode-track svg {
   width: 28px; height: 28px; padding: 5px; fill: none; stroke: currentColor;
   stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; transform-origin: center;
-  transition: transform 340ms var(--ease),color 200ms;
+  transition: transform 240ms var(--ease), color 155ms;
 }
 .mode-moon { color: var(--base); transform: rotate(0) }
 .mode-sun { color: var(--accent); transform: rotate(-48deg) scale(.8) }
@@ -42,6 +42,7 @@ a, button, summary { touch-action: manipulation }
 [data-mode="light"] .mode-moon { color: var(--accent); transform: rotate(-24deg) scale(.8) }
 [data-mode="light"] .mode-sun { color: var(--base); transform: rotate(0) scale(1) }
 .mode-switch:hover .mode-track { border-color: var(--accent) }
+.mode-switch:active .mode-track { border-color: var(--paper) }
 
 /* Один и тот же участок камня до нажатия и на экране входа. */
 .hero-art, .auth-art { container-type: size; overflow: hidden }
@@ -79,7 +80,7 @@ a, button, summary { touch-action: manipulation }
   :root:not(.switching-mode) .auth-art h1 { view-transition-name: snowward-title }
   :root:not(.switching-mode) .auth-panel { view-transition-name: snowward-form }
   ::view-transition-group(snowward-print) {
-    animation-duration: 780ms; animation-timing-function: cubic-bezier(.42,0,.18,1);
+    animation-duration: 470ms; animation-timing-function: cubic-bezier(.32,.02,.22,1);
     overflow: clip;
   }
   ::view-transition-old(snowward-print), ::view-transition-new(snowward-print) {
@@ -87,15 +88,18 @@ a, button, summary { touch-action: manipulation }
   }
   ::view-transition-group(snowward-title) { z-index: 1 }
   ::view-transition-new(snowward-title), ::view-transition-new(snowward-form) {
-    animation: show-sign-in 330ms var(--ease) 410ms both;
+    animation: show-sign-in 230ms var(--ease) 220ms both;
   }
   ::view-transition-old(snowward-print):only-child { animation-duration: 220ms }
   @keyframes show-sign-in { from { opacity: 0; transform: translateY(10px) } }
+  .switching-mode::view-transition { pointer-events: none }
+  .switching-mode .mode-switch { view-transition-name: snowward-switch }
+  .switching-mode::view-transition-group(snowward-switch) { animation-duration: 155ms }
   .switching-mode::view-transition-old(root), .switching-mode::view-transition-new(root) {
     animation: none; mix-blend-mode: normal;
   }
   .switching-mode::view-transition-new(root) {
-    animation: reveal-mode 420ms var(--ease) both;
+    animation: reveal-mode 295ms var(--ease) both;
   }
 }
 @keyframes reveal-mode {

@@ -4,6 +4,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const cover = document.querySelector(".hero-art");
 if (cover) {
   const imprint = cover.querySelector(".stone img");
+  const lock = cover.querySelector(".frost-lock");
   let opening = null;
 
   function resetCover() {
@@ -24,20 +25,21 @@ if (cover) {
       event.preventDefault();
       return;
     }
-    if (reduced.matches || !imprint?.naturalWidth || !imprint.getAnimations) return;
+    if (reduced.matches || !imprint?.naturalWidth || !lock?.getAnimations) return;
     const box = cover.getBoundingClientRect();
     if (box.top >= innerHeight || box.bottom <= 0) return;
 
     cover.classList.add("opening-demo");
-    const reveal = imprint.getAnimations().find(animation => animation.animationName === "reveal-print");
-    if (!reveal) return resetCover();
+    // Загрузка начинается, когда исчезает замок. Отпечаток ещё проявляется.
+    const press = lock.getAnimations().find(animation => animation.animationName === "press-lock");
+    if (!press) return resetCover();
     event.preventDefault();
-    opening = reveal;
+    opening = press;
     // При смене настройки движения во время нажатия сразу завершаем переход.
     const enter = () => {
-      if (opening === reveal) window.location.assign(link.href);
+      if (opening === press) window.location.assign(link.href);
     };
-    reveal.finished.then(enter, enter);
+    press.finished.then(enter, enter);
   });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && opening) resetCover();

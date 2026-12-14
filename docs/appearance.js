@@ -23,18 +23,32 @@ function renderMode(mode) {
   }
 }
 
+let modeChange;
+function clearModeChange() {
+  modeChange = null;
+  root.classList.remove("switching-mode");
+  root.style.removeProperty("--mode-origin");
+  root.style.removeProperty("--mode-radius");
+}
+
 function switchMode(event) {
-  const mode = root.dataset.mode === "light" ? "dark" : "light";
+  const mode = (modeChange?.mode ?? root.dataset.mode) === "light" ? "dark" : "light";
   const apply = () => {
     renderMode(mode);
     try { localStorage.setItem(preferenceKey, JSON.stringify({mode})); } catch {}
   };
   const visibleSecret = document.querySelector('#password-value:not([hidden]), #entry-password[type="text"]');
+  if (modeChange) {
+    // Учитываем повторный клик даже до первого кадра кругового перехода.
+    modeChange.transition.skipTransition();
+    clearModeChange();
+    apply();
+    return;
+  }
   if (!document.startViewTransition || visibleSecret || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     apply();
     return;
   }
-  if (root.classList.contains("switching-mode")) return;
   const rect = event.currentTarget.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
@@ -42,11 +56,12 @@ function switchMode(event) {
   root.style.setProperty("--mode-origin", x + "px " + y + "px");
   root.style.setProperty("--mode-radius", Math.ceil(reach) + "px");
   root.classList.add("switching-mode");
-  const transition = document.startViewTransition(apply);
+  const transition = document.startViewTransition(() => {
+    if (modeChange?.transition === transition) apply();
+  });
+  modeChange = { mode, transition };
   transition.finished.finally(() => {
-    root.classList.remove("switching-mode");
-    root.style.removeProperty("--mode-origin");
-    root.style.removeProperty("--mode-radius");
+    if (modeChange?.transition === transition) clearModeChange();
   });
 }
 

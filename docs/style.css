@@ -57,7 +57,7 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
 .hero-art::before { mask-image: var(--stone-mask) }
 .hero-art .stone img { opacity: 0 }
 .hero-art::before {
-  content: ""; position: absolute; inset: 0; z-index: 1; mix-blend-mode: overlay; opacity: .35;
+  content: ""; position: absolute; inset: 0; z-index: 1; opacity: .08;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23888' filter='url(%23grain)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
 }
 .frost-lock {
@@ -88,32 +88,28 @@ h1,h2,h3 { font-family: var(--serif); font-weight: 400 }
 .snowflake { transform-box: fill-box; transform-origin: center }
 .frost-lock:focus-visible { outline: 3px solid var(--paper); outline-offset: 6px }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .frost-lock svg, .frost-shackle { transition: transform 360ms var(--ease) }
-  .snowflake { transition: transform 580ms var(--ease) }
+  .frost-lock svg, .frost-shackle { transition: transform 230ms var(--ease) }
+  .snowflake { transition: transform 360ms var(--ease) }
   .hero:has([data-open-demo]:hover) .frost-lock svg { transform: scale(1.04) }
   .hero:has([data-open-demo]:hover) .frost-shackle { transform: translateY(-1px) }
   .hero:has([data-open-demo]:hover) .snowflake { transform: rotate(30deg) }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero-art .stone { transform: translate(-50%, -50%) scale(1.04) }
-  .opening-demo .frost-lock { animation: press-lock 410ms ease-in-out both }
-  .opening-demo .snowflake { animation: turn-flake 390ms var(--ease) both }
-  .opening-demo .stone { animation: press-stone 680ms ease-in-out both }
-  .opening-demo .stone img { animation: reveal-print 720ms cubic-bezier(.42,0,.26,1) both }
+  .frost-lock { transition: transform 160ms var(--ease) }
+  .frost-lock:active { transform: scale(.967); transition-duration: 60ms }
+  .opening-demo .frost-lock { animation: press-lock 270ms cubic-bezier(.3,0,.35,1) both }
+  .opening-demo .snowflake { animation: turn-flake 265ms var(--ease) both }
+  .opening-demo .stone img { animation: reveal-print 360ms cubic-bezier(.25,.05,.22,1) both }
   @keyframes press-lock {
-    0% { transform: scale(1) }
-    32% { opacity: 1 }
+    0% { transform: scale(.967) }
+    24% { opacity: 1 }
     100% { transform: translateY(1.6%) scale(.87); opacity: 0 }
   }
   @keyframes turn-flake { to { rotate: 60deg } }
-  @keyframes press-stone {
-    55% { transform: translate(-50%, -50%) scale(.99) }
-    100% { transform: translate(-50%, -50%) }
-  }
   @keyframes reveal-print {
-    0%, 12% { mask-size: 4% 4%; opacity: 0 }
-    47% { opacity: 1 }
-    100% { mask-size: 100% 100%; opacity: 1 }
+    0%, 12% { clip-path: circle(4%); opacity: 0 }
+    65% { opacity: 1 }
+    100% { clip-path: circle(55%); opacity: 1 }
   }
   .hero-art .stone::after {
     inset-inline: -50%; transform: translateX(var(--light-shift, -21%));
