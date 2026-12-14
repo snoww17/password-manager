@@ -33,6 +33,11 @@ export async function showAvatar(api, entry, icon, active) {
     image.alt = '';
     image.addEventListener('load', () => {
       if (active() && urls.has(url)) icon.replaceChildren(image);
+      // Filtering can replace this row many times before leaving the vault.
+      if (urls.delete(url)) URL.revokeObjectURL(url);
+    }, { once: true });
+    image.addEventListener('error', () => {
+      if (urls.delete(url)) URL.revokeObjectURL(url);
     }, { once: true });
     image.src = url;
   } catch {

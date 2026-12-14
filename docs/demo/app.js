@@ -1,10 +1,13 @@
 import { demoMode } from './config.js';
 import { createSearch } from './entry-search.js';
+import { autoAnimate } from './auto-animate.js';
 import { scoreEntries, stopEstimator } from './strength.js';
 import { avatarChanges, avatarIcon, clearAvatarPicker, clearAvatars, openAvatarPicker, showAvatar } from './avatars.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['auth', 'vault', 'detail', 'editor', 'security'];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let listMotion;
 const state = {
   token: null,
   screen: 'auth',
@@ -94,6 +97,7 @@ function message(id, value = '', type = 'success') {
 }
 
 function show(screen) {
+  stopListMotion();
   clearAvatars();
   $('detail-avatar').replaceChildren();
   if (state.screen === 'detail') {
@@ -176,11 +180,28 @@ async function openVault(username, token) {
   await openList();
 }
 
-async function openList(notice = '') {
+async function openList(notice = '', removedId = null) {
   state.entry = null;
   show('vault');
-  await loadEntries(notice);
+  await loadEntries(notice, removedId);
 }
+
+function stopListMotion() {
+  listMotion?.destroy();
+  listMotion = null;
+  for (const row of $('entries').querySelectorAll('li[inert]')) row.remove();
+}
+
+function startListMotion() {
+  if (!reducedMotion.matches && Element.prototype.animate) {
+    listMotion = autoAnimate($('entries'), { duration: 190, easing: 'ease-out' });
+  }
+}
+
+reducedMotion.addEventListener('change', () => {
+  stopListMotion();
+  if (state.screen === 'vault' && state.search) startListMotion();
+});
 
 function entryButton(entry, position, active) {
   const item = document.createElement('li');
@@ -190,7 +211,7 @@ function entryButton(entry, position, active) {
   button.dataset.entryId = entry.id;
 
   const icon = avatarIcon(entry.service, position % 4);
-  void showAvatar(api, entry, icon, active);
+  void showAvatar(api, entry, icon, () => active() && item.isConnected && !item.inert);
 
   const info = document.createElement('span');
   info.className = 'entry-info';
@@ -214,19 +235,44 @@ function entryButton(entry, position, active) {
 function renderEntries() {
   const query = $('search').value.trim();
   const entries = state.search?.(query) ?? [];
-  clearAvatars();
   const { listRequest, navigation } = state;
   const active = () => listRequest === state.listRequest && navigation === state.navigation;
-  $('entries').replaceChildren(...entries.map((entry, index) => entryButton(entry, index, active)));
+  const list = $('entries');
+  // AutoAnimate temporarily puts outgoing rows back into the list. Only
+  // reconcile live buttons, preserving their identity when their order changes.
+  const rows = new Map(Array.from(list.querySelectorAll('li:not([inert])'), row =>
+    [row.firstElementChild.dataset.entryId, row]));
+  const ordered = entries.map((entry, index) => {
+    const key = String(entry.id);
+    const row = rows.get(key) ?? entryButton(entry, index, active);
+    rows.delete(key);
+    return row;
+  });
+  for (const row of rows.values()) {
+    row.inert = true;
+    row.remove();
+  }
+  let cursor = list.firstElementChild;
+  for (const row of ordered) {
+    while (cursor?.inert) cursor = cursor.nextElementSibling;
+    if (row === cursor) cursor = cursor.nextElementSibling;
+    else list.insertBefore(row, cursor);
+  }
   $('count').textContent = state.search ? `${query ? 'Найдено' : 'Записей'}: ${entries.length}` : '';
   $('empty').hidden = !state.search || entries.length > 0;
   $('empty').textContent = query ? 'По вашему запросу ничего не найдено.' : 'Записей пока нет. Добавьте первую.';
 }
 
-async function loadEntries(notice = '') {
+async function loadEntries(notice = '', removedId = null) {
   const request = ++state.listRequest;
   const navigation = state.navigation;
+  stopListMotion();
+  const list = $('entries');
+  const removed = removedId && Array.from(list.children).find(row =>
+    row.firstElementChild.dataset.entryId === String(removedId));
+  const position = removed && Array.from(list.children).indexOf(removed);
   state.search = null;
+  list.replaceChildren();
   renderEntries();
   $('retry').hidden = true;
   $('entries').setAttribute('aria-busy', 'true');
@@ -237,6 +283,14 @@ async function loadEntries(notice = '') {
     state.search = createSearch(entries);
     renderEntries();
     message('list-message', notice);
+    // Deletion is confirmed on a different screen. Restore the departing
+    // row for one paint so its neighbours can visibly close the gap.
+    if (removed && !reducedMotion.matches) {
+      removed.inert = true;
+      list.insertBefore(removed, list.children[position] ?? null);
+      requestAnimationFrame(() => requestAnimationFrame(() => removed.remove()));
+    }
+    startListMotion();
   } catch (error) {
     if (request !== state.listRequest || navigation !== state.navigation) return;
     message('list-message', describeError(error), 'error');
@@ -593,7 +647,7 @@ $('delete-dialog').addEventListener('close', (event) => {
     message('detail-message', 'Удаляем запись…', 'loading');
     try {
       await api(`/entries/${id}`, { method: 'DELETE' });
-      if (navigation === state.navigation) await openList('Запись удалена.');
+      if (navigation === state.navigation) await openList('Запись удалена.', id);
     } catch (error) {
       if (navigation === state.navigation) message('detail-message', describeError(error), 'error');
     }
