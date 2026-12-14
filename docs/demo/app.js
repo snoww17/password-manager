@@ -40,7 +40,7 @@ let confirmation;
 let strengthTimer;
 let strengthRequest = 0;
 const strengthLabels = ['Очень слабый', 'Слабый', 'Недостаточно надёжный', 'Надёжный', 'Очень надёжный'];
-const demoApi = demoMode ? (await import('./demo.js')).demoApi : null;
+const demoApi = demoMode ? (await import('./demo.js?v=2')).demoApi : null;
 $('security-open').hidden = !demoMode;
 
 class ApiError extends Error {
@@ -676,6 +676,8 @@ $('delete-dialog').addEventListener('close', (event) => {
 });
 
 if (demoMode) {
+  const { setupDemoLogin } = await import('./credentials.js');
+  setupDemoLogin();
   $('start-tour').hidden = false;
   async function beginTour() {
     if (state.screen === 'vault' && !await openSecurity()) return;

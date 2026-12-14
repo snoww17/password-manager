@@ -1,10 +1,11 @@
+import { DEMO_PASSWORD } from '../demo/credentials.js';
+
 const alphabets = {
   lower: 'abcdefghijklmnopqrstuvwxyz',
   upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
   digits: '0123456789',
   symbols: '!@#$%^&*()-_=+',
 };
-const DEMO_PASSWORD = 'Demo-vault-2026!';
 let session = null;
 
 async function loadEntries() {

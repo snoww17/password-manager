@@ -1,4 +1,5 @@
 import { scoreEntries, isWeak } from './strength.js';
+import { DEMO_PASSWORD } from './credentials.js';
 
 const alphabets = {
   lower: 'abcdefghijklmnopqrstuvwxyz',
@@ -6,7 +7,6 @@ const alphabets = {
   digits: '0123456789',
   symbols: '!@#$%^&*()-_=+',
 };
-const DEMO_PASSWORD = 'Demo-vault-2026!';
 // Synthetic credentials for the resettable demo vault.
 const samplePasswords = new Map([
   [1, '123456'],
