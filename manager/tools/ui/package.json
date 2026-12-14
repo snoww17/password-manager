@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node --test entry-search.test.mjs"
   },
   "dependencies": {
     "@formkit/auto-animate": "0.9.0",
