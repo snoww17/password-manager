@@ -43,6 +43,12 @@ a, button, summary { touch-action: manipulation }
 [data-mode="light"] .mode-sun { color: var(--base); transform: rotate(0) scale(1) }
 .mode-switch:hover .mode-track { border-color: var(--accent) }
 .mode-switch:active .mode-track { border-color: var(--paper) }
+.mode-ripple {
+  pointer-events: none; position: fixed; z-index: 20;
+  width: 240px; height: 240px; margin: -120px;
+  background: radial-gradient(closest-side, transparent 22%, var(--paper) 81%, transparent);
+  opacity: 0;
+}
 
 /* Один и тот же участок камня до нажатия и на экране входа. */
 .hero-art, .auth-art { container-type: size; overflow: hidden }
@@ -76,9 +82,9 @@ a, button, summary { touch-action: manipulation }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
   /* Одинаковые пропорции текстуры сохраняют рисунок при переходе между экранами. */
-  :root:not(.switching-mode) :is(.opening-demo, .auth-art) .stone { view-transition-name: snowward-print }
-  :root:not(.switching-mode) .auth-art h1 { view-transition-name: snowward-title }
-  :root:not(.switching-mode) .auth-panel { view-transition-name: snowward-form }
+  :is(.opening-demo, .auth-art) .stone { view-transition-name: snowward-print }
+  .auth-art h1 { view-transition-name: snowward-title }
+  .auth-panel { view-transition-name: snowward-form }
   ::view-transition-group(snowward-print) {
     animation-duration: 470ms; animation-timing-function: cubic-bezier(.32,.02,.22,1);
     overflow: clip;
@@ -92,19 +98,8 @@ a, button, summary { touch-action: manipulation }
   }
   ::view-transition-old(snowward-print):only-child { animation-duration: 220ms }
   @keyframes show-sign-in { from { opacity: 0; transform: translateY(10px) } }
-  .switching-mode::view-transition { pointer-events: none }
-  .switching-mode .mode-switch { view-transition-name: snowward-switch }
-  .switching-mode::view-transition-group(snowward-switch) { animation-duration: 155ms }
-  .switching-mode::view-transition-old(root), .switching-mode::view-transition-new(root) {
-    animation: none; mix-blend-mode: normal;
-  }
-  .switching-mode::view-transition-new(root) {
-    animation: reveal-mode 295ms var(--ease) both;
-  }
-}
-@keyframes reveal-mode {
-  from { clip-path: circle(0 at var(--mode-origin)) }
-  to { clip-path: circle(var(--mode-radius) at var(--mode-origin)) }
+  :root.switching-mode { transition: background-color 195ms var(--ease), color 195ms var(--ease) }
+  .switching-mode .mode-track { transition: background-color 180ms, border-color 180ms }
 }
 
 @media (prefers-reduced-motion: reduce) {

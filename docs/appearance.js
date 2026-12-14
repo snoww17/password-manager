@@ -23,48 +23,44 @@ function renderMode(mode) {
   }
 }
 
-let modeChange;
-function clearModeChange() {
-  modeChange = null;
+let wave;
+function clearWave() {
+  wave?.remove();
+  wave = null;
   root.classList.remove("switching-mode");
-  root.style.removeProperty("--mode-origin");
-  root.style.removeProperty("--mode-radius");
 }
 
 function switchMode(event) {
-  const mode = (modeChange?.mode ?? root.dataset.mode) === "light" ? "dark" : "light";
-  const apply = () => {
-    renderMode(mode);
-    try { localStorage.setItem(preferenceKey, JSON.stringify({mode})); } catch {}
-  };
-  const visibleSecret = document.querySelector('#password-value:not([hidden]), #entry-password[type="text"]');
-  if (modeChange) {
-    // Учитываем повторный клик даже до первого кадра кругового перехода.
-    modeChange.transition.skipTransition();
-    clearModeChange();
-    apply();
-    return;
-  }
-  if (!document.startViewTransition || visibleSecret || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    apply();
-    return;
-  }
+  const mode = root.dataset.mode === "light" ? "dark" : "light";
   const rect = event.currentTarget.getBoundingClientRect();
+  clearWave();
+  renderMode(mode);
+  try { localStorage.setItem(preferenceKey, JSON.stringify({mode})); } catch {}
+  if (!Element.prototype.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // Снимок всей страницы блокирует следующие нажатия до конца перехода.
+  // Круг рисуем отдельно, оставляя все кнопки доступными.
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
   const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  root.style.setProperty("--mode-origin", x + "px " + y + "px");
-  root.style.setProperty("--mode-radius", Math.ceil(reach) + "px");
+  const ripple = document.createElement("span");
+  ripple.className = "mode-ripple";
+  ripple.setAttribute("aria-hidden", "true");
+  ripple.style.left = x + "px";
+  ripple.style.top = y + "px";
+  wave = ripple;
+  document.body.append(ripple);
   root.classList.add("switching-mode");
-  const transition = document.startViewTransition(() => {
-    if (modeChange?.transition === transition) apply();
-  });
-  modeChange = { mode, transition };
-  transition.finished.finally(() => {
-    if (modeChange?.transition === transition) clearModeChange();
-  });
+  const animation = ripple.animate([
+    { transform: "scale(.12)", opacity: .2 },
+    { transform: "scale(" + reach / 120 + ")", opacity: 0 },
+  ], { duration: 320, easing: "cubic-bezier(.22,.62,.3,1)" });
+  animation.onfinish = animation.oncancel = () => {
+    if (wave === ripple) clearWave();
+  };
 }
 
+window.addEventListener("pagehide", clearWave);
 renderMode(storedMode());
 document.addEventListener("DOMContentLoaded", () => {
   renderMode(root.dataset.mode);
