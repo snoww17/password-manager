@@ -62,10 +62,24 @@ h2 { font-size: clamp(2.2rem,3.8vw,3.8rem); line-height: 1.14; letter-spacing: -
 .project-text { grid-area: copy }
 .project-grid .detail-list { grid-area: details }
 .vault-sample { grid-area: sample; min-width: 0 }
-.vault-sample figcaption { margin-bottom: .85rem; font: 1.65rem/1.2 var(--serif); letter-spacing: -.03em }
+.vault-sample figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; margin-bottom: .85rem; font: 1.65rem/1.2 var(--serif); letter-spacing: -.03em }
+#sample-count { font: .85rem var(--sans); letter-spacing: normal; color: var(--muted) }
+#sample-count b { display: inline-block; margin-left: .35rem; padding: .2rem .52rem; border: 1px solid var(--line); border-radius: 4px; color: var(--paper) }
 .vault-sample ul { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line) }
-.vault-sample li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .15rem 1rem; padding: .85rem 0; border-top: 1px solid var(--line) }
-.vault-sample code { color: var(--muted); font: .9rem/1.5 Consolas, monospace; overflow-wrap: anywhere }
+.vault-sample li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding: .85rem 0; border-top: 1px solid var(--line) }
+.vault-sample code { display: block; color: var(--muted); font: .86rem/1.5 Consolas, monospace; overflow-wrap: anywhere }
+.vault-sample [hidden] { display: none }
+.sample-service { display: flex; align-items: center; gap: .8rem; font-weight: 600 }
+.sample-service svg { width: 40px; height: 40px; padding: 9px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px }
+#sample-fix { min-width: 10.2rem; padding-inline: .75rem; font-size: .88rem }
+#sample-feedback { width: 100%; color: var(--muted); font-size: .88rem }
+.sample-track { display: block; margin-top: .5rem; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line) }
+.sample-track span { display: block; height: 100%; background: var(--paper); transform-origin: left; transform: scaleX(.2) }
+#sample-note { margin-top: .7rem; font-size: .82rem; color: var(--muted) }
+@container (max-width: 375px) {
+  #sample-fix { width: 100% }
+}
+.vault-sample { container-type: inline-size }
 @media (prefers-reduced-motion: no-preference) {
   .vault-sample li {
     transform: translateX(calc((var(--row-reveal, 1) - 1) * 10px));

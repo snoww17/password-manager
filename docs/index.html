@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="style.css?v=497ce0a3">
   <script defer src="site.js"></script>
+  <script type="module" src="sample.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
@@ -71,12 +72,20 @@
           <a class="text-link" href="demo/api.html">Документация API</a>
         </div>
         <figure class="vault-sample">
-          <figcaption>Записи из демо</figcaption>
+          <figcaption>Записи из демо <span id="sample-count" hidden>Слабые пароли <b>1</b></span></figcaption>
           <ul>
-            <li><span>Почта</span><code>alex@example.com</code></li>
-            <li><span>Учебный портал</span><code>student.demo</code></li>
-            <li><span>Форум</span><code>reader.demo</code></li>
+            <li>
+              <span class="sample-service"><span>Почта<code>alex@example.com</code></span></span>
+              <button id="sample-fix" class="button primary press" type="button" aria-describedby="sample-grade" hidden>Исправить</button>
+              <div id="sample-feedback" hidden>
+                <span id="sample-grade" role="status">Слабый пароль</span>
+                <span class="sample-track" aria-hidden="true"><span></span></span>
+              </div>
+            </li>
+            <li><span class="sample-service"><span>Учебный портал<code>student.demo</code></span></span></li>
+            <li><span class="sample-service"><span>Форум<code>reader.demo</code></span></span></li>
           </ul>
+          <p id="sample-note" hidden>Учебный пример. Изменения действуют только на этой странице.</p>
         </figure>
         <div class="detail-list enter">
           <div class="detail"><button class="detail-toggle press" aria-expanded="false" aria-controls="detail-1"><span>Хранение паролей</span><span class="plus" aria-hidden="true"></span></button><div class="fold" id="detail-1" inert><div><p>Перед сохранением в PostgreSQL сервер шифрует каждый пароль с помощью AES-GCM.</p></div></div></div>

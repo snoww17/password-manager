@@ -37,7 +37,7 @@ function randomIndex(size) {
   return sample[0] % size;
 }
 
-function generate({ length, groups }) {
+export function generate({ length, groups }) {
   const chosen = groups.map((group) => alphabets[group]);
   const combined = chosen.join('');
   const characters = chosen.map((alphabet) => alphabet[randomIndex(alphabet.length)]);
