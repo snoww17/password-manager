@@ -28,9 +28,9 @@ nav a:hover, .code-link:hover, .account-link:hover { color: var(--paper) }
 .hero .emblem {
   width: clamp(102px, 17svh, 186px); border-radius: 20%;
   margin-bottom: clamp(16px, 2.4svh, 30px);
+  transition: transform .34s var(--lock-ease);
 }
-.emblem svg { transition: transform .2s var(--ease) }
-.emblem .crystal { transition: transform .4s var(--ease) }
+.hero .emblem .crystal { transition: transform .46s var(--lock-ease) }
 #hero-name {
   font-size: min(15.8vw, 16svh, 11rem); letter-spacing: -.068em;
   font-weight: 510; line-height: 1; padding-right: .07em;
@@ -64,7 +64,7 @@ nav a:hover, .code-link:hover, .account-link:hover { color: var(--paper) }
   clip-path: polygon(0 60%, 2% 83%, 4% 71%, 4% 94%, 9% 78%, 7% 96%, 16% 90%, 14% 99%, 79% 99%, 88% 95%, 85% 87%, 95% 96%, 96% 74%, 97% 87%, 100% 58%, 100% 100%, 0 100%);
 }
 @media (hover: hover) {
-  .hero:has([data-open-demo]:hover) .emblem svg { transform: scale(1.035) }
+  .hero:has([data-open-demo]:hover) .emblem { transform: scale(1.03) }
   .hero:has([data-open-demo]:hover) .emblem .crystal { transform: rotate(30deg) }
   .hero:has([data-open-demo]:hover) .ice-button { transform: scale(1.02); border-color: var(--paper) }
   .hero:has([data-open-demo]:hover) .ice-button::before { transform: translateX(105%); transition: transform .64s var(--ease) }
@@ -72,7 +72,7 @@ nav a:hover, .code-link:hover, .account-link:hover { color: var(--paper) }
   .hero:has([data-open-demo]:hover) .ice-button .arrow { transform: translateX(3px) }
   .hero:has([data-open-demo]:hover) .ice-button .flake { transform: rotate(60deg) }
 }
-.hero:has([data-open-demo]:is(:active,.pressed)) :is(.ice-button,.emblem svg) {
+.hero:has([data-open-demo]:is(:active,.pressed)) .ice-button {
   transform: scale(.97); transition-duration: .125s;
 }
 .discover {
@@ -188,7 +188,7 @@ h2 { font-size: clamp(2.15rem,3.8vw,3.75rem); line-height: 1.1; letter-spacing: 
   .discover { right: var(--gutter); left: auto }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero :is(.ice-button,.emblem svg,.ice-button .arrow,.ice-button .flake,.emblem .crystal) { transform: none !important }
+  .hero :is(.ice-button,.emblem,.ice-button .arrow,.ice-button .flake,.emblem .crystal) { transform: none !important }
   .ice-button::before { display: none }
 }
 html[data-edition="pages"] [data-local-contact],

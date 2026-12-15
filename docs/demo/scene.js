@@ -168,15 +168,21 @@
   window.addEventListener("storage", event => { if (!event.key || event.key === key) restore(); });
   restore();
 
-  // Coordinates only, never form data. The destination also uses these in
-  // browsers without cross-document View Transitions.
+  // Carry only the visible lock pose, including a hover still in progress.
   const pathKey = "snowward.crossing";
+  const mark = emblem.querySelector(".crystal");
+  const shackle = emblem.querySelector(".shackle");
+  function angleOf(node) {
+    const {a, b} = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+    return Math.atan2(b, a) * 180 / Math.PI;
+  }
   function saveOrigin() {
     if (motion.matches || document.body.hasAttribute("data-unlocked") ||
         document.querySelector('#auth-password[type="text"]')) return;
     const rect = emblem.getBoundingClientRect();
     if (rect.bottom <= 0 || rect.top >= innerHeight) return;
-    const origin = {login, time: Date.now(), x: rect.left, y: rect.top, size: rect.width};
+    const origin = {login, time: Date.now(), x: rect.left, y: rect.top, size: rect.width,
+      angle: angleOf(mark), shackle: getComputedStyle(shackle).transform};
     try { sessionStorage.setItem(pathKey, JSON.stringify(origin)); } catch {}
   }
   let navigating = false;
@@ -208,23 +214,22 @@
     }
     const target = emblem.getBoundingClientRect();
     if (!target.width || target.bottom < 0 || !emblem.animate) return;
-    const easing = "cubic-bezier(.22,1,.36,1)";
+    const style = getComputedStyle(root);
+    const easing = style.getPropertyValue("--lock-ease").trim();
+    const duration = parseFloat(style.getPropertyValue("--lock-time"));
     if (!native) {
       const dx = origin.x - target.left + (origin.size - target.width) / 2;
       const dy = origin.y - target.top + (origin.size - target.height) / 2;
       emblem.animate([
         {transform: `translate(${dx}px,${dy}px) scale(${origin.size / target.width})`},
         {transform: "none"}
-      ], {duration: 620, delay: 120, easing, fill: "backwards"});
+      ], {duration, easing});
     }
-    const opening = login ? "normal" : "reverse";
-    emblem.querySelector(".shackle").animate([
-      {transform: "none"}, {transform: "translate(-2px,-4px) rotate(-17deg)"}
-    ], {duration: 380, direction: opening, easing});
-    emblem.querySelector(".crystal").animate([
-      {transform: "rotate(0) scale(1)"}, {transform: "rotate(23deg) scale(.8)"},
-      {transform: "rotate(60deg) scale(1)"}
-    ], {duration: 570, easing, direction: opening});
+    shackle.animate([{transform: origin.shackle, offset: 0}],
+      {duration: 440, delay: 70, easing, fill: "backwards"});
+    // Six identical arms let us finish the turn at the resting angle.
+    const from = (origin.angle || 0) + (login ? -60 : 60);
+    mark.animate([{transform: `rotate(${from}deg)`}, {transform: "rotate(0deg)"}], {duration, easing});
     if (enabled && login && !economy) {
       for (let i = 0; i < 10; i++) {
         const part = document.createElement("i");
@@ -236,7 +241,7 @@
           {opacity: 0, transform: "none"},
           {opacity: .86, offset: .18},
           {opacity: 0, transform: `translate(${Math.cos(angle)*r}px,${Math.sin(angle)*r}px) scale(.3) rotate(90deg)`}
-        ], {duration: 480, easing: "ease-out", delay: 60, fill: "both"});
+        ], {duration: 480, easing: "ease-out", delay: 140, fill: "both"});
         burst.finished.then(() => part.remove(), () => part.remove());
       }
     }
@@ -245,7 +250,7 @@
     parts.forEach((selector, i) => {
       const node = document.querySelector(selector);
       const entry = node.animate([{opacity: 0, transform: "translateY(13px)"}, {opacity: 1, transform: "none"}],
-        {duration: 395, delay: 215 + 60 * i, easing, fill: "backwards"});
+        {duration: 395, delay: 185 + 52 * i, easing: style.getPropertyValue("--ease"), fill: "backwards"});
       const showImmediately = () => entry.finish();
       node.addEventListener("focusin", showImmediately, {once: true});
       const cleanup = () => node.removeEventListener("focusin", showImmediately);

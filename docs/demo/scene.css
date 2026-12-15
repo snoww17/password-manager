@@ -29,9 +29,10 @@
               linear-gradient(0deg,#edf2f7, #edf2f744 16%, transparent 43%);
 }
 .snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1 }
+:root { --lock-ease: cubic-bezier(.36, 0, .24, 1); --lock-time: 620ms }
 .emblem { display: block; position: relative; flex: none; aspect-ratio: 1; isolation: isolate }
-.emblem svg { display: block; width: 100%; height: 100%; overflow: visible }
-.emblem .crystal { transform-origin: 60px 75px }
+.emblem svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.emblem .crystal { transform-origin: 60px 75px; will-change: transform }
 .emblem .shackle { transform-origin: 33px 52px }
 .auth-screen .shackle { transform: translate(-2px,-4px) rotate(-17deg) }
 [data-mode="light"] .emblem { --rim: #b1c6d6; --glint: #fff; --edge: #9eb6ca }
@@ -55,8 +56,8 @@
     animation-duration: .39s; animation-timing-function: var(--ease);
   }
   :root:not([data-shift])::view-transition-group(lock) {
-    animation-duration: 620ms; animation-delay: 120ms;
-    animation-timing-function: var(--ease); animation-fill-mode: both;
+    animation-duration: var(--lock-time);
+    animation-timing-function: var(--lock-ease); animation-fill-mode: both;
   }
   ::view-transition-old(lock) { display: none }
   ::view-transition-new(lock) { animation: none; mix-blend-mode: normal }
