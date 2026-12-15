@@ -70,9 +70,9 @@ main > section:not(#auth, [hidden]) { animation: surface-in 185ms var(--ease) bo
   :root:active-view-transition .auth-screen { transition: none }
 
   /* Меняем подписи по очереди, чтобы две шапки не накладывались друг на друга. */
-  :root:has(#auth)::view-transition { background: var(--base) }
-  :root:has(#auth)::view-transition-old(root) { animation: fade-page 140ms ease-in reverse both }
-  :root:has(#auth)::view-transition-new(root) { animation: fade-page 190ms ease-out 140ms both }
+  :root:not([data-reveal]):has(#auth)::view-transition { background: var(--base) }
+  :root:not([data-reveal]):has(#auth)::view-transition-old(root) { animation: fade-page 140ms ease-in reverse both }
+  :root:not([data-reveal]):has(#auth)::view-transition-new(root) { animation: fade-page 190ms ease-out 140ms both }
   @keyframes fade-page { from { opacity: 0 } to { opacity: 1 } }
 }
 .auth-art {

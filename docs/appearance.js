@@ -16,51 +16,96 @@ function renderMode(mode) {
   const light = mode === "light";
   root.dataset.mode = mode;
   document.querySelector('meta[name="theme-color"]').content = light ? "#f1f0ed" : "#151515";
+  syncSwitch(mode);
+}
+
+function syncSwitch(mode) {
   const button = document.querySelector(".mode-switch");
-  if (button) {
-    button.setAttribute("aria-checked", String(light));
-    button.title = light ? "Включить тёмную тему" : "Включить светлую тему";
+  if (!button) return;
+  const light = mode === "light";
+  button.setAttribute("aria-checked", String(light));
+  button.title = light ? "Включить тёмную тему" : "Включить светлую тему";
+}
+
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let reveal;
+
+function finishReveal() {
+  if (!reveal) return;
+  const { transition, animation, mode } = reveal;
+  reveal = null;
+  transition?.skipTransition();
+  animation?.cancel();
+  renderMode(mode);
+  delete root.dataset.reveal;
+}
+
+async function revealMode(mode, button) {
+  const { left, top, width, height } = button.getBoundingClientRect();
+  const x = left + width / 2, y = top + height / 2;
+  const w = innerWidth, h = innerHeight;
+  const radius = Math.ceil(Math.hypot(Math.max(x, w - x), Math.max(y, h))) + 1;
+
+  // Контур экрана с круглым вырезом. Браузер сам строит промежуточные кадры.
+  const frame = `M0 0 H${w} V${h} H0 Z`;
+  const cutout = r => {
+    const circle = `M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0 Z`;
+    return `path(evenodd, "${frame} ${circle}")`;
+  };
+
+  const current = { mode };
+  reveal = current;
+  root.dataset.reveal = "capture";
+  try {
+    current.transition = document.startViewTransition(() => {
+      if (reveal !== current) return;
+      // Оставляем на экране только снимок старой темы. Под ним все кнопки активны.
+      root.dataset.reveal = "open";
+      renderMode(mode);
+    });
+    await current.transition.ready;
+    if (reveal !== current) return;
+    current.animation = root.animate({clipPath: [cutout(1), cutout(radius)]}, {
+      pseudoElement: "::view-transition-old(root)", duration: 460,
+      easing: "cubic-bezier(.32,.08,.28,1)", fill: "both",
+    });
+    await current.animation.finished;
+  } catch {
+    // Браузер может отменить снимок при навигации или смене размера окна.
+  } finally {
+    if (reveal === current) finishReveal();
   }
 }
 
-let wave;
-function clearWave() {
-  wave?.remove();
-  wave = null;
-  root.classList.remove("switching-mode");
-}
-
 function switchMode(event) {
-  const mode = root.dataset.mode === "light" ? "dark" : "light";
-  const rect = event.currentTarget.getBoundingClientRect();
-  clearWave();
-  renderMode(mode);
+  const mode = (reveal?.mode ?? root.dataset.mode) === "light" ? "dark" : "light";
   try { localStorage.setItem(preferenceKey, JSON.stringify({mode})); } catch {}
-  if (!Element.prototype.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  // Снимок всей страницы блокирует следующие нажатия до конца перехода.
-  // Круг рисуем отдельно, оставляя все кнопки доступными.
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
-  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const ripple = document.createElement("span");
-  ripple.className = "mode-ripple";
-  ripple.setAttribute("aria-hidden", "true");
-  ripple.style.left = x + "px";
-  ripple.style.top = y + "px";
-  wave = ripple;
-  document.body.append(ripple);
-  root.classList.add("switching-mode");
-  const animation = ripple.animate([
-    { transform: "scale(.12)", opacity: .2 },
-    { transform: "scale(" + reach / 120 + ")", opacity: 0 },
-  ], { duration: 320, easing: "cubic-bezier(.22,.62,.3,1)" });
-  animation.onfinish = animation.oncancel = () => {
-    if (wave === ripple) clearWave();
-  };
+  if (reveal) {
+    reveal.mode = mode;
+    if (reveal.animation?.playState === "running") {
+      syncSwitch(mode);
+      reveal.animation.reverse();
+    } else {
+      finishReveal();
+    }
+    return;
+  }
+  const visibleSecret = document.querySelector('#password-value:not([hidden]), #editor:not([hidden]) #entry-password[type="text"]');
+  const canReveal = !reduceMotion.matches && !visibleSecret && document.startViewTransition &&
+    window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype &&
+    CSS.supports("clip-path", 'path(evenodd, "M0 0 H1 V1 Z")');
+  root.classList.toggle("fade-mode", !canReveal && !reduceMotion.matches);
+  if (canReveal) void revealMode(mode, event.currentTarget);
+  else renderMode(mode);
 }
 
-window.addEventListener("pagehide", clearWave);
+for (const event of ["pagehide", "resize", "scroll"]) {
+  window.addEventListener(event, finishReveal, {passive: true});
+}
+reduceMotion.addEventListener("change", finishReveal);
+document.addEventListener("click", event => {
+  if (reveal && !event.target.closest(".mode-switch")) finishReveal();
+}, true);
 renderMode(storedMode());
 document.addEventListener("DOMContentLoaded", () => {
   renderMode(root.dataset.mode);
@@ -74,5 +119,8 @@ for (const event of ["pageswap", "pagereveal"]) {
   });
 }
 window.addEventListener("storage", event => {
-  if (event.key === preferenceKey || event.key === null) renderMode(storedMode());
+  if (event.key === preferenceKey || event.key === null) {
+    finishReveal();
+    renderMode(storedMode());
+  }
 });

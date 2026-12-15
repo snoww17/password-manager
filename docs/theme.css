@@ -38,17 +38,13 @@ a, button, summary { touch-action: manipulation }
 }
 .mode-moon { color: var(--base); transform: rotate(0) }
 .mode-sun { color: var(--accent); transform: rotate(-48deg) scale(.8) }
-[data-mode="light"] .mode-track::before { transform: translateX(28px) }
-[data-mode="light"] .mode-moon { color: var(--accent); transform: rotate(-24deg) scale(.8) }
-[data-mode="light"] .mode-sun { color: var(--base); transform: rotate(0) scale(1) }
+:is([data-mode="light"]:not([data-reveal]), [data-reveal] .mode-switch[aria-checked="true"]) {
+  .mode-track::before { transform: translateX(28px) }
+  .mode-moon { color: var(--accent); transform: rotate(-24deg) scale(.8) }
+  .mode-sun { color: var(--base); transform: rotate(0) scale(1) }
+}
 .mode-switch:hover .mode-track { border-color: var(--accent) }
 .mode-switch:active .mode-track { border-color: var(--paper) }
-.mode-ripple {
-  pointer-events: none; position: fixed; z-index: 20;
-  width: 240px; height: 240px; margin: -120px;
-  background: radial-gradient(closest-side, transparent 22%, var(--paper) 81%, transparent);
-  opacity: 0;
-}
 
 /* Один и тот же участок камня до нажатия и на экране входа. */
 .hero-art, .auth-art { container-type: size; overflow: hidden }
@@ -84,9 +80,9 @@ a, button, summary { touch-action: manipulation }
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
   /* Одинаковые пропорции текстуры сохраняют рисунок при переходе между экранами. */
-  :is(.opening-demo, .auth-art) .stone { view-transition-name: snowward-print }
-  .auth-art h1 { view-transition-name: snowward-title }
-  .auth-panel { view-transition-name: snowward-form }
+  :root:not([data-reveal]) :is(.opening-demo, .auth-art) .stone { view-transition-name: snowward-print }
+  :root:not([data-reveal]) .auth-art h1 { view-transition-name: snowward-title }
+  :root:not([data-reveal]) .auth-panel { view-transition-name: snowward-form }
   ::view-transition-group(snowward-print) {
     animation-duration: 520ms; animation-timing-function: cubic-bezier(.4,0,.24,1);
     overflow: clip;
@@ -100,8 +96,13 @@ a, button, summary { touch-action: manipulation }
   }
   ::view-transition-old(snowward-print):only-child { animation-duration: 220ms }
   @keyframes show-sign-in { from { opacity: 0; transform: translateY(6px) } }
-  :root.switching-mode { transition: background-color 195ms var(--ease), color 195ms var(--ease) }
-  .switching-mode .mode-track { transition: background-color 180ms, border-color 180ms }
+
+  :root[data-reveal="open"] { view-transition-name: none }
+  :root[data-reveal]::view-transition { pointer-events: none }
+  :root[data-reveal]::view-transition-group(root),
+  :root[data-reveal]::view-transition-old(root) { animation: none; mix-blend-mode: normal }
+  :root.fade-mode { transition: background-color 195ms var(--ease), color 195ms var(--ease) }
+  .fade-mode .mode-track { transition: background-color 180ms, border-color 180ms }
 }
 
 @media (prefers-reduced-motion: reduce) {
