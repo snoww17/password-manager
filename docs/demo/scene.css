@@ -34,7 +34,7 @@
 .emblem .crystal { transform-origin: 60px 75px }
 .emblem .shackle { transform-origin: 33px 52px }
 .auth-screen .shackle { transform: translate(-2px,-4px) rotate(-17deg) }
-[data-mode="light"] .emblem { --rim: #4a6378; --glint: #fff; --edge: #233649 }
+[data-mode="light"] .emblem { --rim: #b1c6d6; --glint: #fff; --edge: #9eb6ca }
 [data-mode="dark"] .emblem { --rim: #99aec1; --glint: #fff; --edge: #415265 }
 @media (max-aspect-ratio: 1/1) {
   .scenery::before { height: 46%; background-size: 154% 100% }
