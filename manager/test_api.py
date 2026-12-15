@@ -14,7 +14,7 @@ import psycopg
 from fastapi.testclient import TestClient
 from PIL import Image, PngImagePlugin
 
-from app import app
+from app import SITE, app
 
 
 class VaultAPITest(unittest.TestCase):
@@ -130,7 +130,8 @@ class VaultAPITest(unittest.TestCase):
         self.assertRegex(password, "[a-z]")
         self.assertRegex(password, "[0-9]")
         self.assertTrue(all(c.islower() or c.isdigit() for c in password))
-        static = json.loads((Path(__file__).parent / "docs" / "openapi.json").read_text(encoding="utf-8"))
+        schema_path = SITE / "demo" / "openapi.json"
+        static = json.loads(schema_path.read_text(encoding="utf-8"))
         self.assertEqual(static["paths"].keys(), app.openapi()["paths"].keys())
         self.assertEqual(static["paths"]["/entries/{entry_id}/password"].keys(), {"post"})
 
