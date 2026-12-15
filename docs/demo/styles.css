@@ -15,6 +15,44 @@ body[data-unlocked] .scenery { opacity: 0; visibility: hidden }
   opacity: 0; transition: opacity .24s var(--smooth);
 }
 body[data-unlocked] .aurora.enabled { opacity: .89; visibility: visible }
+/* The stars stay still. Each curtain bends slowly as brighter rays travel along it. */
+.aurora-band {
+  position: absolute; z-index: 1; left: -10%; top: -8.75%; width: 120%; height: 61.3%;
+  mask: url("./aurora-band.svg") center / 100% 100% no-repeat;
+  animation: aurora-drift 19s -3s ease-in-out infinite alternate;
+}
+.aurora-band::before {
+  content: ""; position: absolute; inset: 0 -21%;
+  background-color: #68e9cf;
+  /* Keep the texture independent of theme colours so Chrome can reuse it while moving. */
+  mask-image:
+    repeating-linear-gradient(90deg, transparent 0 2px, #00000017 3px, transparent 4px 7px),
+    repeating-linear-gradient(90deg, transparent 0 7px, #00000012 11px, transparent 19px 31px),
+    linear-gradient(90deg, transparent 5%, #00000061 23%, #0000000d 32%,
+      #00000030 47%, transparent 58%, #00000075 72%, #0000001f 84%, transparent);
+  animation: aurora-rays 12s -5s ease-in-out infinite alternate;
+}
+.aurora-band + .aurora-band {
+  top: auto; bottom: -9%; scale: 1 -1;
+  animation-duration: 27s; animation-delay: -14s; animation-direction: alternate-reverse;
+}
+.aurora-band + .aurora-band::before { background-color: #63b6f2; animation-duration: 17s; animation-direction: alternate-reverse }
+[data-mode="light"] .aurora-band::before { background-color: #2f9da7 }
+[data-mode="light"] .aurora-band + .aurora-band::before { background-color: #488bbb }
+.aurora:not(.running) .aurora-band, .aurora:not(.running) .aurora-band::before { animation-play-state: paused }
+@keyframes aurora-drift {
+  0% { transform: translate3d(-3%, 2%, 0) skewY(-.7deg) scaleY(.95) }
+  35% { transform: translate3d(.8%, -1%, 0) skewY(.55deg) scaleY(1.06) }
+  70% { transform: translate3d(3%, 3%, 0) skewY(-.4deg) scaleY(.98) }
+  100% { transform: translate3d(1%, -2%, 0) skewY(.85deg) scaleY(1.04) }
+}
+@keyframes aurora-rays {
+  from { transform: translate3d(-10%, 0, 0); opacity: .35 }
+  55% { opacity: .78 }
+  to { transform: translate3d(10%, 0, 0); opacity: .49 }
+}
+@media (prefers-reduced-motion: reduce) { .aurora-band { display: none } }
+@supports not (mask-image: url("")) { .aurora-band { display: none } }
 /* Fade the text once, without restarting its transition on each inherited colour change. */
 .fade-mode:has(body[data-unlocked]), .fade-mode body[data-unlocked], .fade-mode .list-panel {
   transition: background-color .24s var(--smooth);

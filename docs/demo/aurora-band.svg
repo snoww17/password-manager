@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -48 1200 336" preserveAspectRatio="none">
+  <defs>
+    <path id="edge" d="M-40 98 C46 54 88 146 159 99 S225 54 272 78
+      S339 127 391 114 C452 98 478 177 553 164 S643 177 702 117
+      S781 66 842 96 C898 124 920 141 963 118 S1031 99 1081 156
+      S1163 164 1240 212"/>
+    <filter id="soft" x="-10%" y="-180%" width="120%" height="340%">
+      <feGaussianBlur stdDeviation="3 6"/>
+    </filter>
+  </defs>
+  <g fill="none" stroke="white" filter="url(#soft)">
+    <use href="#edge" y="-86" stroke-width="168" opacity=".08"/>
+    <use href="#edge" y="-44" stroke-width="96" opacity=".14"/>
+    <use href="#edge" y="-20" stroke-width="55" opacity=".21"/>
+    <use href="#edge" y="-5" stroke-width="28" opacity=".4"/>
+    <use href="#edge" stroke-width="11" opacity=".92"/>
+  </g>
+</svg>
