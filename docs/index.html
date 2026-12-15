@@ -3,87 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#151515">
-  <script src="appearance.js?v=ae12e52d"></script>
+  <meta name="theme-color" content="#080a0d">
+  <script src="appearance.js?v=arctic1"></script>
   <meta name="description" content="SnowWard — учебный менеджер паролей Губина А. С. Попробуйте демо в браузере или запустите личное хранилище в Docker.">
   <title>SnowWard — Менеджер паролей</title>
   <link rel="prefetch" href="demo/" as="document" fetchpriority="low">
   <link rel="prefetch" href="demo/config.js?v=6750e46d" as="script" fetchpriority="low">
   <link rel="prefetch" href="demo/credentials.js" as="script" fetchpriority="low">
-  <link rel="prefetch" href="demo/styles.css?v=75306d48" as="style" fetchpriority="low">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23141b25'/%3E%3Cg fill='none' stroke='%23ced5df' stroke-width='3'%3E%3Cpath d='M13 20h15l4 4h19v23H13z'/%3E%3Cpath d='M17 16h15l4 4h12M23 33h18M23 39h12'/%3E%3C/g%3E%3C/svg%3E">
-  <link rel="stylesheet" href="theme.css?v=fbc72199">
-  <link rel="stylesheet" href="style.css?v=a40ed968">
-  <script defer src="site.js?v=53082824"></script>
+  <link rel="prefetch" href="demo/styles.css?v=arctic1" as="style" fetchpriority="low">
+  <link rel="icon" href="demo/snowward.svg?v=4841fab3">
+  <link rel="stylesheet" href="theme.css?v=6e37dd98">
+  <link rel="stylesheet" href="demo/scene.css?v=02183b23">
+  <link rel="preload" href="demo/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="demo/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=arctic1">
+  <script defer src="site.js?v=arctic1"></script>
   <script type="module" src="sample.js?v=00bfac64"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">К содержанию</a>
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <symbol id="i-mark" viewBox="0 0 32 32"><path d="M3 9h9l3 3h14v14H3zM6 5h9l3 3h8M9 17h13M9 21h8"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></symbol>
-  <!-- Lucide Snowflake (ISC) · лицензия в demo/lucide.js -->
-  <symbol id="i-snowflake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-    <path d="m10 20-1.25-2.5L6 18"/>
-    <path d="M10 4 8.75 6.5 6 6"/>
-    <path d="m14 20 1.25-2.5L18 18"/>
-    <path d="m14 4 1.25 2.5L18 6"/>
-    <path d="m17 21-3-6h-4"/>
-    <path d="m17 3-3 6 1.5 3"/>
-    <path d="M2 12h6.5L10 9"/>
-    <path d="m20 10-1.5 2 1.5 2"/>
-    <path d="M22 12h-6.5L14 15"/>
-    <path d="m4 10 1.5 2L4 14"/>
-    <path d="m7 21 3-6-1.5-3"/>
-    <path d="m7 3 3 6h4"/>
-  </symbol>
 </svg>
 <header class="masthead">
   <div class="wrap head-inner">
-    <a class="brand" href="#top" aria-label="SnowWard, в начало"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>Snow<i>Ward</i></span></a>
-    <nav aria-label="Разделы сайта">
+    <a class="brand" href="#top" aria-label="SnowWard, в начало"><svg class="brand-mark" viewBox="0 0 28 32" aria-hidden="true">
+        <use class="bail" href="demo/snowward.svg?v=4841fab3#bail"/>
+        <use href="demo/snowward.svg?v=4841fab3#body"/>
+      </svg>SnowWard</a>
+    <nav id="navigation" aria-label="Разделы сайта">
       <a href="#project">Как работает</a>
       <a href="#formats">Запуск</a>
       <a href="#contact">Контакты</a>
     </nav>
     <a class="code-link" aria-label="Исходный код на GitHub" href="https://github.com/snoww17/password-manager"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>GitHub</span></a>
+    <button type="button" class="snow-switch" role="switch" aria-label="Снег" aria-checked="true" title="Выключить снег">
+        <svg class="flake" viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
     <button type="button" class="mode-switch" role="switch" aria-label="Светлая тема" aria-checked="false" title="Включить светлую тему">
       <span class="mode-track" aria-hidden="true">
         <svg class="mode-moon" viewBox="0 0 24 24"><path d="M19.9 14.7A8.3 8.3 0 0 1 9.3 4.1a8.6 8.6 0 1 0 10.6 10.6Z"/></svg>
         <svg class="mode-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.7"/><path d="M12 2v2.4m0 15.2V22M2 12h2.4m15.2 0H22M5 5l1.7 1.7m10.6 10.6L19 19M5 19l1.7-1.7M17.3 6.7 19 5"/></svg>
       </span>
     </button>
+    <button type="button" class="menu-toggle" aria-label="Меню" aria-expanded="false" aria-controls="navigation">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg>
+    </button>
   </div>
 </header>
 <main id="main">
   <section class="hero" aria-labelledby="hero-name">
+    <div class="scenery" aria-hidden="true"><canvas class="snow"></canvas></div>
     <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <p class="hero-sub"><span class="password-dots" aria-hidden="true"></span>Менеджер паролей</p>
-        <h1 id="hero-name">Snow<i>Ward</i></h1>
-        <p class="intro">Храните пароли на своём компьютере. Для входа нужен один мастер-пароль.</p>
-        <div class="actions">
-          <a class="button primary press" data-open-demo href="demo/">Открыть демо<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="text-link" data-vault-link href="vault/">Войти в аккаунт</a>
-          <a class="text-link" data-install-link href="#account">Как войти<span> в аккаунт</span></a>
-        </div>
-      </div>
-      <div class="hero-art">
-        <div class="stone" aria-hidden="true">
-          <img src="fingerprint.webp" alt="" fetchpriority="high" width="1200" height="800">
-        </div>
-        <a class="frost-lock" data-open-demo href="demo/" aria-label="Открыть демо SnowWard">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path class="frost-shackle" d="M37 47V36a13 13 0 0 1 26 0v11" fill="none" stroke="currentColor" stroke-width="5"/>
-            <rect x="25" y="46" width="50" height="32" rx="6" fill="currentColor"/>
-            <g class="snowflake" color="var(--ice)">
-              <use href="#i-snowflake" x="37.085" y="47.48" width="25.83" height="25.83"/>
-            </g>
-          </svg>
+      <a class="emblem" data-open-demo href="demo/" aria-label="Открыть демо SnowWard"></a>
+      <h1 id="hero-name">Snow<span>Ward</span></h1>
+      <p class="intro">Менеджер паролей</p>
+      <div class="actions">
+        <a class="button ice-button" data-open-demo href="demo/">
+          <svg class="icon flake" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          Открыть демо
+          <svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
         </a>
+        <a class="account-link" data-vault-link data-enter href="vault/">Войти в аккаунт</a>
+        <a class="account-link" data-install-link href="#account">Как войти в аккаунт</a>
       </div>
     </div>
+    <a class="discover" href="#project" aria-label="Как работает SnowWard">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg>
+    </a>
   </section>
   <div class="wrap">
     <section class="section project" id="project" aria-labelledby="project-title">
@@ -127,7 +115,7 @@
 
     <section class="section formats" id="formats" aria-labelledby="formats-title">
       <div class="section-head enter">
-        <h2 id="formats-title">Запуск Snow<i>Ward</i></h2>
+        <h2 id="formats-title">Запуск SnowWard</h2>
         <p>Обе версии бесплатны.</p>
         <a class="text-link" href="demo/api.html">Документация API</a>
       </div>
@@ -174,5 +162,6 @@
   <span>Учебный проект Губина А. С. <span class="signature">/ snoww</span></span>
   <a href="#top">Наверх<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 </footer>
+<script src="demo/scene.js?v=arctic1"></script>
 </body>
 </html>
