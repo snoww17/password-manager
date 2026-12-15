@@ -15,7 +15,13 @@ body[data-unlocked] .scenery { opacity: 0; visibility: hidden }
   opacity: 0; transition: opacity .24s var(--smooth);
 }
 body[data-unlocked] .aurora { opacity: .89; visibility: visible }
-.fade-mode body[data-unlocked] { transition: background-color .24s var(--smooth), color .2s }
+/* Fade the text once, without restarting its transition on each inherited colour change. */
+.fade-mode:has(body[data-unlocked]), .fade-mode body[data-unlocked], .fade-mode .list-panel {
+  transition: background-color .24s var(--smooth);
+}
+.fade-mode :where(.entry-name, .entry-login, .entry-columns, .notice, .notice strong, .count, .page-head h1) {
+  transition: color .24s var(--smooth);
+}
 [data-mode="light"] .aurora::after { opacity: 1 }
 @media (max-aspect-ratio: 1/1) {
   .aurora, .aurora::after { background-size: cover; background-position: 94% center }
@@ -160,7 +166,7 @@ body:has(.auth-screen:not([hidden])) main { padding: 0; width: min(460px, 100% -
 .entry-button {
   display: grid; grid-template-columns: var(--inset) minmax(0,1fr); align-items: center;
   min-height: 78px; padding-block: 12px; text-align: left; border-radius: 8px;
-  transition: transform .12s, color .18s;
+  transition: transform .12s;
 }
 .entry-button:active { transform: scale(.993) }
 .entry-info { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; align-items: center }
