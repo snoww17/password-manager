@@ -20,6 +20,16 @@ for (const [id, shape] of Object.entries({
 })) $(id).prepend(icon(shape));
 $('search').before(icon(Search));
 
+function masterVisible(visible) {
+  const button = $('auth-eye');
+  $('auth-password').type = visible ? 'text' : 'password';
+  button.replaceChildren(icon(visible ? EyeOff : Eye));
+  button.setAttribute('aria-pressed', String(visible));
+  button.title = visible ? 'Скрыть мастер-пароль' : 'Показать мастер-пароль';
+  button.setAttribute('aria-label', button.title);
+}
+$('auth-eye').addEventListener('click', () => masterVisible($('auth-password').type === 'password'));
+
 const screens = ['auth', 'vault', 'detail', 'editor', 'security'];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let listMotion;
@@ -128,9 +138,15 @@ function show(screen) {
     setPasswordVisible(false);
     clearAvatarPicker();
   }
+  const previous = state.screen;
   state.screen = screen;
   state.navigation += 1;
   for (const id of screens) $(id).hidden = id !== screen;
+  document.dispatchEvent(new Event('snowward:screen'));
+  if (!reducedMotion.matches && previous !== screen && Element.prototype.animate) {
+    $(screen).animate([{opacity: 0, transform: 'translateY(12px)'}, {opacity: 1, transform: 'none'}],
+      {duration: 360, easing: 'cubic-bezier(.22,1,.36,1)'});
+  }
   $(`${screen}-title`).focus({ preventScroll: true });
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   return state.navigation;
@@ -163,6 +179,7 @@ function resetSession(info = '') {
 }
 
 function setAuthMode(register) {
+  masterVisible(false);
   state.register = register;
   $('auth-title').textContent = register ? 'Создание аккаунта' : 'Вход в хранилище';
   $('auth-description').textContent = register
@@ -175,6 +192,7 @@ function setAuthMode(register) {
   $('user-hint').hidden = !register;
   $('auth-hint').hidden = !register;
   message('auth-message');
+  if (demoMode) fillDemo();
 }
 
 async function whileBusy(buttons, task) {
@@ -190,6 +208,7 @@ async function openVault(username, token) {
   state.token = token;
   document.body.dataset.unlocked = '';
   $('auth-form').reset();
+  masterVisible(false);
   message('auth-message');
   message('global-message');
   $('username').textContent = username;
@@ -449,12 +468,15 @@ function leaveEditor() {
 
 $('auth-form').addEventListener('submit', (event) => {
   event.preventDefault();
+  if ($('auth-submit').disabled) return;
   const body = Object.fromEntries(new FormData(event.currentTarget));
   const register = state.register;
   const navigation = state.navigation;
 
-  void whileBusy(['auth-submit', 'auth-toggle'], async () => {
-    message('auth-message', register ? 'Создаём аккаунт…' : 'Проверяем данные…', 'loading');
+  void whileBusy(['auth-submit', 'auth-toggle', 'fill-demo'], async () => {
+    message('auth-message');
+    $('auth-submit').textContent = register ? 'Создаём аккаунт…' : 'Входим…';
+    $('auth-form').setAttribute('aria-busy', 'true');
     try {
       if (register) await api('/auth/register', { method: 'POST', body, authenticated: false });
       const session = await api('/auth/login', { method: 'POST', body, authenticated: false });
@@ -464,12 +486,16 @@ $('auth-form').addEventListener('submit', (event) => {
       message('auth-message', register && error.status === 409
         ? 'Это имя пользователя уже занято.'
         : describeError(error), 'error');
+    } finally {
+      $('auth-form').removeAttribute('aria-busy');
+      $('auth-submit').textContent = state.register ? 'Создать аккаунт' : 'Войти';
     }
   });
 });
 
 $('auth-toggle').addEventListener('click', () => {
   setAuthMode(!state.register);
+  if (!reducedMotion.matches) $('auth-form').animate?.([{opacity: .45}, {opacity: 1}], {duration: 240});
   $('auth-user').focus();
 });
 $('logout').addEventListener('click', () => {
@@ -478,9 +504,10 @@ $('logout').addEventListener('click', () => {
   void logout.catch(() => {});
 });
 $('home').addEventListener('click', (event) => {
-  event.preventDefault();
-  if (state.token) void openList();
-  else $('auth-title').focus();
+  if (state.token) {
+    event.preventDefault();
+    void openList();
+  }
 });
 $('new-entry').addEventListener('click', () => openEditor());
 $('security-open').addEventListener('click', () => void openSecurity());
@@ -607,6 +634,7 @@ $('password-dialog').addEventListener('cancel', (event) => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     hidePassword();
+    masterVisible(false);
     cancelConfirmation();
   }
 });
@@ -677,6 +705,12 @@ $('delete-dialog').addEventListener('close', (event) => {
   });
 });
 
+function fillDemo() {
+  $('auth-user').value = $('demo-login-name').textContent;
+  $('auth-password').value = $('demo-login-password').textContent;
+  message('auth-message');
+}
+
 if (demoMode) {
   $('start-tour').hidden = false;
   async function beginTour() {
@@ -693,9 +727,7 @@ if (demoMode) {
   $('security-tour').addEventListener('click', beginTour);
   $('fill-demo').disabled = false;
   $('fill-demo').addEventListener('click', () => {
-    $('auth-user').value = $('demo-login-name').textContent;
-    $('auth-password').value = $('demo-login-password').textContent;
-    message('auth-message');
+    fillDemo();
     $('auth-submit').focus();
   });
   setAuthMode(false);
@@ -704,7 +736,7 @@ if (demoMode) {
   if (new URL('.', location.href).pathname === '/' && location.port === '8080') {
     const site = new URL('/', location.href);
     site.port = '4197';
-    $('site-home').href = site.href;
+    $('site-home').href = $('home').href = site.href;
   }
   setAuthMode(new URLSearchParams(location.search).get('register') === '1');
 }

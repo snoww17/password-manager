@@ -313,3 +313,101 @@ input[type="file"] { max-width: 100% }
   .top-tools { gap: .18rem }
   .utility-link { font-size: .85rem; padding-inline: .35rem }
 }
+
+body { position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh; background: var(--surface) }
+body[data-unlocked] .scenery, body[data-unlocked] .snow-switch,
+body:not([data-unlocked]) #demo-notice, body:not(:has(#demo-credentials:not([hidden]))) .demo-warning { display: none }
+.top-inner, .top-tools, .account, .vault-actions, .actions, .page-head, .list-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.top-inner { min-height: var(--header); gap: 0 24px }
+.top-tools { margin-left: auto; gap: 0 }
+.account { border-left: 1px solid var(--line); margin-left: 12px; padding-left: 20px; font-size: .9rem }
+.account-name { max-width: 13ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.site-home, .utility-link {
+  display: inline-flex; gap: 8px; align-items: center; min-height: 44px;
+  color: var(--accent); text-decoration: none; font-size: .9rem; transition: color .18s;
+}
+.site-home:hover, .utility-link:hover { color: var(--paper) }
+.utility-link { justify-content: center; min-width: 44px }
+.site-home span, .button-back span:first-child { font-size: 1.14rem; transition: transform .18s var(--ease) }
+.site-home:hover span, .button-back:hover span:first-child { transform: translateX(-3px) }
+body[data-unlocked] .top, body:has(.reference) .top { border-bottom: 1px solid var(--line); background: var(--base) }
+main { width: min(1120px, 100% - var(--gutter) * 2); margin: auto; padding: 26px 0 60px }
+h1, h2, .message { overflow-wrap: anywhere }
+.muted, .hint { color: var(--muted) }
+.hint { display: block; font-size: .84rem; margin-top: 7px }
+.message { padding: .65rem 0; color: var(--accent); font-size: .9rem; animation: enter .25s var(--ease) }
+.message[data-type="error"] { color: var(--danger) }
+#global-message { text-align: center }
+label, legend { display: block; font-size: .9rem; font-weight: 520; margin-bottom: 7px }
+.password-input, .search-field { position: relative }
+.password-input input:not([type="checkbox"],[type="file"]) { padding-right: 55px }
+.password-input button { position: absolute; top: 50%; right: 4px; translate: 0 -50% }
+.tool .action-icon, #show-password svg, #show-input svg { animation: focus-eye .23s var(--ease) }
+@keyframes focus-eye { from { opacity: .4; transform: scaleY(.5) } }
+
+/* The plate and the lock animate independently, so the lock can travel from the landing page. */
+body:has(.auth-screen:not([hidden])) main { padding: 0; width: min(460px, 100% - 32px) }
+.auth-screen {
+  display: grid; place-items: center;
+  min-height: calc(100vh - var(--header)); min-height: calc(100svh - var(--header));
+  padding: clamp(12px,2vh,28px) 0 clamp(32px,7vh,90px);
+}
+.auth-panel { position: relative; width: 100%; min-width: 0; padding: 30px clamp(22px,4vw,40px) 24px }
+.plate, dialog {
+  background: linear-gradient(147deg,#abcef014,transparent 54%), var(--glass);
+  border: 1px solid var(--field-line); border-radius: 22px;
+  box-shadow: inset 0 1px 0 #ffffff17, 0 20px 62px var(--shade);
+}
+.plate { position: absolute; inset: 0; z-index: -1 }
+.auth-screen .emblem { width: 73px; margin: 0 auto 15px }
+.auth-heading { text-align: center; margin-bottom: 19px }
+.auth-heading h1 { font-size: clamp(1.46rem,6.6vw,2rem); letter-spacing: -.045em; font-weight: 550 }
+#auth-description { font-size: .94rem; margin-top: 12px }
+.demo-login {
+  margin-top: 14px; padding: 0 13px; display: flex; align-items: center; flex-wrap: wrap;
+  gap: 0 7px; color: var(--muted); font-size: .86rem; background: var(--line); border-radius: 10px;
+}
+.demo-login span:first-child { margin-right: 5px }
+.demo-login code { user-select: all; color: var(--paper); font: .9rem ui-monospace, Consolas, monospace }
+.demo-login button { margin-left: auto; font-size: .86rem; min-height: 44px; color: var(--ice); font-weight: 550 }
+.demo-login button:hover { text-decoration: underline; text-underline-offset: .22em }
+.passphrase, .submit-area { margin-top: 18px }
+.submit-area { display: grid; gap: 5px }
+#auth-form[aria-busy] .button-primary::before {
+  content: ""; width: 14px; height: 14px; border: 2px solid; border-top-color: transparent; border-radius: 50%;
+  animation: rotate 850ms linear infinite;
+}
+@keyframes rotate { to { transform: rotate(360deg) } }
+.auth-footer { margin-top: 16px; text-align: center; font-size: .82rem; color: var(--muted); text-wrap: balance }
+.auth-footer a { display: inline-block; margin-top: 11px; text-decoration-color: var(--field-line) }
+.demo-warning { display: block }
+@media (max-height: 800px) {
+  .auth-panel { padding-block: 22px }
+  .auth-screen .emblem { width: 62px; margin-bottom: 12px }
+  .auth-screen { padding-block: 10px 32px }
+}
+@media (max-width: 760px) {
+  .top-inner { gap: 0 8px }
+  .account { padding-left: 6px; margin-left: 2px }
+  .account-name { display: none }
+  .site-home { font-size: .83rem; gap: 3px }
+  .top-tools .button-small { padding-inline: 9px }
+}
+@media (max-width: 540px) {
+  .top-inner { display: grid; grid-template-columns: auto 1fr; padding: 7px 0 }
+  .site-home { grid-row: 2; justify-self: start; min-height: 36px }
+  .auth-screen { min-height: calc(100svh - 94px); padding-top: 10px }
+  .auth-panel { padding-inline: 20px }
+  .demo-login { padding-inline: 10px; font-size: .8rem; gap: 0 4px }
+  .demo-login code, .demo-login button { font-size: .82rem }
+  .demo-login span:first-child { margin-right: 3px }
+}
+@media (max-width: 364px) {
+  .demo-login span:first-child { display: none }
+  .account { padding: 0; border: none }
+  .top-inner { gap: 0 }
+  .top-tools .button-small { padding-inline: 4px }
+  .top-inner .brand { font-size: 1.01rem }
+}
