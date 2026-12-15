@@ -194,7 +194,7 @@
       <form id="entry-form" class="panel card-panel" autocomplete="off">
         <div class="field-grid">
           <div><label for="service">Название сервиса</label><input id="service" name="service" required maxlength="100" placeholder="Например, Почта"></div>
-          <div><label for="login">Логин</label><input id="login" name="login" required maxlength="160" placeholder="name@example.com"></div>
+          <div><label for="login">Логин</label><input id="login" name="login" autocomplete="off" required maxlength="160" placeholder="name@example.com"></div>
         </div>
         <label for="entry-password">Пароль</label>
         <div class="password-input">
@@ -246,6 +246,7 @@
   <dialog id="password-dialog" aria-labelledby="password-title">
     <form id="password-form">
       <h2 id="password-title">Подтвердите доступ</h2>
+      <input id="confirm-user" type="text" autocomplete="username" hidden readonly>
       <label for="confirm-password">Мастер-пароль</label>
       <input id="confirm-password" name="master_password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
       <p id="password-message" class="message" role="status" hidden></p>

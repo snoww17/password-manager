@@ -337,7 +337,11 @@ function renderEntries(removedId) {
     return row;
   });
   updateRows(list, ordered, removedId);
-  $('count').textContent = state.search ? `${query ? 'Найдено' : 'Записей'}: ${entries.length}` : '';
+  const first = entries[0];
+  const similar = query && first && ![first.service, first.login].some(text =>
+    text.toLocaleLowerCase('ru').includes(query.toLocaleLowerCase('ru')));
+  const label = similar ? 'Похожие записи' : query ? 'Найдено' : 'Записей';
+  $('count').textContent = state.search ? `${label}: ${entries.length}` : '';
   $('empty').hidden = !state.search || entries.length > 0;
   $('empty').textContent = query ? 'По вашему запросу ничего не найдено.' : 'Записей пока нет. Добавьте первую.';
 }
@@ -664,6 +668,7 @@ function confirmPassword(action) {
     return;
   }
   confirmation = { action, entryId: state.entry.id };
+  $('confirm-user').value = $('username').textContent;
   $('password-title').textContent = action === 'show' ? 'Показать пароль' : 'Копировать пароль';
   message('password-message');
   $('password-dialog').showModal();
@@ -803,7 +808,8 @@ $('delete-form').addEventListener('submit', async event => {
     closeDelete();
     requestAnimationFrame(() => {
       if (request.navigation !== state.navigation) return;
-      if (document.activeElement === document.body) {
+      // Chrome may keep focus on the closed dialog until the next paint.
+      if (!deletion.open && (document.activeElement === document.body || deletion.contains(document.activeElement))) {
         const focus = next?.isConnected && !next.inert ? next.querySelector('.entry-button') : $('search');
         focus.focus({preventScroll: true});
       }
