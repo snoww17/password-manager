@@ -28,11 +28,26 @@
   background: radial-gradient(ellipse 47% 60% at 50% 57%, #eff7ff 8%, #e8f3fbba 44%, transparent 94%),
               linear-gradient(0deg,#edf2f7, #edf2f744 16%, transparent 43%);
 }
-.snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1 }
+.snow { position: absolute; inset: 0; z-index: 1; color: #dfedff; --intensity: 1 }
+[data-mode="light"] .snow { color: #fff; --intensity: 1.3 }
+.snow i {
+  position: absolute; top: -5px; width: 4px; height: 4px;
+  background: currentColor; border-radius: 50%;
+  animation: snowfall var(--duration) linear infinite, sway 4.9s ease-in-out infinite alternate;
+  animation-delay: var(--offset);
+}
+.snow:not(.running) i { animation-play-state: paused }
+@keyframes snowfall {
+  from { transform: translate3d(0, 0, 0) scale(var(--size)); opacity: 0 }
+  8%, 92% { opacity: calc(var(--alpha) * var(--intensity)) }
+  50% { opacity: calc(var(--alpha) * var(--intensity) * var(--quiet)) }
+  to { transform: translate3d(var(--drift), var(--height), 0) scale(var(--size)); opacity: 0 }
+}
+@keyframes sway { from { translate: -12px 0 } to { translate: 12px 0 } }
 :root { --lock-ease: cubic-bezier(.36, 0, .24, 1); --lock-time: 620ms }
 .emblem { display: block; position: relative; flex: none; aspect-ratio: 1; isolation: isolate }
 .emblem svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none }
-.emblem .crystal { transform-origin: 60px 75px; will-change: transform }
+.emblem .crystal { transform-origin: 60px 75px }
 .emblem .shackle { transform-origin: 33px 52px }
 .auth-screen .shackle { transform: translate(-2px,-4px) rotate(-17deg) }
 [data-mode="light"] .emblem { --rim: #b1c6d6; --glint: #fff; --edge: #9eb6ca }

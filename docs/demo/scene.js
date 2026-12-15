@@ -4,10 +4,10 @@
   const root = document.documentElement;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const key = "snowward.snow";
-  const canvas = document.querySelector(".snow");
+  const snow = document.querySelector(".snow");
   const button = document.querySelector(".snow-switch");
   const emblem = document.querySelector(".emblem");
-  if (!canvas || !emblem) return;
+  if (!snow || !emblem) return;
   const login = !!document.querySelector("#auth");
 
   const aurora = document.querySelector(".aurora");
@@ -79,59 +79,33 @@
 
   let enabled = true;
   let visible = false;
-  let frame = 0;
-  let last = 0;
-  let nextPaint = 0;
-  let width, height, flakes;
-  const ctx = canvas.getContext("2d");
   const economy = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 2 ||
     navigator.connection?.saveData;
 
-  function resize() {
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
-    if (!width || !height || !ctx) return;
-    const density = Math.min(economy ? .8 : 1.4, devicePixelRatio, 1500 / Math.max(width, height));
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
-    ctx.setTransform(density, 0, 0, density, 0, 0);
+  // Keep the existing particles on resize. Only their travel distance changes.
+  function sizeSnow() {
+    const width = snow.clientWidth, height = snow.clientHeight;
+    if (!width || !height) return;
+    snow.style.setProperty("--height", `${height + 10}px`);
     const total = width < 600 ? 18 : width < 1000 ? 32 : 54;
     const count = Math.round(total * (login ? .52 : 1) * (economy ? .65 : 1));
-    flakes = Array.from({length: count}, (_, i) => {
+    const gap = Math.min(width * .32, login ? 230 : 340);
+    while (snow.childElementCount > count) snow.lastElementChild.remove();
+    for (let i = snow.childElementCount; i < count; i++) {
+      const flake = document.createElement("i");
       const depth = (i % 3 + Math.random()) / 3;
-      return {
-        x: Math.random() * width, y: Math.random() * height, phase: Math.random() * 6.28,
-        size: .62 + depth * 1.36, speed: 10 + depth * 24, alpha: .2 + depth * .52,
-      };
-    });
-  }
-
-  function paint(time) {
-    frame = requestAnimationFrame(paint);
-    if (time + 1 < nextPaint) return;
-    const interval = 1000 / (economy ? 30 : 60);
-    nextPaint = (time - nextPaint >= interval ? time : nextPaint) + interval;
-    const dt = Math.min((time - last) / 1000, .05);
-    last = time;
-    const light = root.dataset.mode === "light";
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = light ? "#ffffff" : "#dfedff";
-    for (const flake of flakes) {
-      flake.phase += dt * .64;
-      flake.x += dt * (4 + 8 * Math.cos(flake.phase));
-      flake.y += flake.speed * dt;
-      if (flake.y > height || flake.x > width + 5) {
-        flake.y = 0;
-        flake.x = Math.random() * width;
-      }
-      const edge = Math.min(flake.y, height - flake.y) / 60;
-      const side = Math.abs(flake.x - width / 2);
-      const gap = Math.min(width * .32, login ? 230 : 340);
-      const quiet = Math.max(.07, Math.min(1, (side - gap) / 70 + Math.abs(flake.y / height - .5)));
-      ctx.globalAlpha = flake.alpha * quiet * Math.min(edge, 1) * (light ? 1.3 : 1);
-      ctx.beginPath();
-      ctx.arc(flake.x, flake.y, flake.size, 0, Math.PI * 2);
-      ctx.fill();
+      const duration = height / (10 + depth * 24);
+      const drift = Math.min(width * .2, duration * 4);
+      const x = Math.random() * (width + drift) - drift;
+      const side = Math.abs(x + drift / 2 - width / 2);
+      flake.style.left = `${x / width * 100}%`;
+      flake.style.setProperty("--duration", `${duration}s`);
+      flake.style.setProperty("--offset", `${-Math.random() * duration}s`);
+      flake.style.setProperty("--drift", `${drift}px`);
+      flake.style.setProperty("--size", .31 + depth * .68);
+      flake.style.setProperty("--alpha", .2 + depth * .52);
+      flake.style.setProperty("--quiet", Math.max(.07, Math.min(1, (side - gap) / 70)));
+      snow.append(flake);
     }
   }
 
@@ -140,12 +114,10 @@
     button.setAttribute("aria-checked", String(on));
     button.disabled = motion.matches;
     button.title = motion.matches ? "Анимации отключены в системе" : on ? "Выключить снег" : "Включить снег";
-    canvas.hidden = !on;
-    cancelAnimationFrame(frame);
-    frame = 0;
-    if (!ctx || !on || !visible || document.hidden || document.body.hasAttribute("data-unlocked")) return;
-    if (canvas.clientWidth !== width || canvas.clientHeight !== height || !flakes) resize();
-    if (width && height) frame = requestAnimationFrame(paint);
+    const active = on && visible && !document.hidden && !document.body.hasAttribute("data-unlocked");
+    snow.hidden = !on;
+    snow.classList.toggle("running", active);
+    if (active) sizeSnow();
   }
 
   function restore() {
@@ -157,13 +129,13 @@
     try { localStorage.setItem(key, enabled ? "on" : "off"); } catch {}
     sync();
   });
-  const scene = canvas.parentElement;
+  const scene = snow.parentElement;
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(scene);
   new ResizeObserver(sync).observe(scene);
   document.addEventListener("visibilitychange", sync);
   document.addEventListener("snowward:screen", sync);
   motion.addEventListener("change", sync);
-  window.addEventListener("pagehide", () => cancelAnimationFrame(frame));
+  window.addEventListener("pagehide", () => snow.classList.remove("running"));
   window.addEventListener("pageshow", restore);
   window.addEventListener("storage", event => { if (!event.key || event.key === key) restore(); });
   restore();
