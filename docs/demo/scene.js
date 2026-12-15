@@ -10,6 +10,39 @@
   if (!canvas || !emblem) return;
   const login = !!document.querySelector("#auth");
 
+  const aurora = document.querySelector(".aurora");
+  if (aurora) {
+    const parallax = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let frame = 0, x = 0, y = 0;
+    function move(event) {
+      if (event.pointerType !== "mouse") return;
+      x = (event.clientX / innerWidth - .5) * Math.min(32, innerWidth * .017);
+      y = (event.clientY / innerHeight - .5) * Math.min(22, innerHeight * .024);
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        aurora.style.translate = `${x}px ${y}px`;
+        frame = 0;
+      });
+    }
+    function center() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      aurora.style.removeProperty("translate");
+    }
+    function syncParallax() {
+      if (parallax.matches && document.body.hasAttribute("data-unlocked")) {
+        document.addEventListener("pointermove", move, {passive: true});
+      } else {
+        document.removeEventListener("pointermove", move);
+        center();
+      }
+    }
+    document.documentElement.addEventListener("pointerleave", center);
+    window.addEventListener("blur", center);
+    document.addEventListener("snowward:screen", syncParallax);
+    parallax.addEventListener("change", syncParallax);
+  }
+
   // Six branches around a hollow hexagon. The same cut is used on the button and the lock.
   const crystal = Array.from({length: 6}, (_, i) =>
     `<path transform="rotate(${i*60})" d="M0 -4V-17 M-4 -14L0 -10L4 -14 M0 -4L3.464 -2"/>`).join("");
