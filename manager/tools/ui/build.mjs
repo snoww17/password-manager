@@ -8,7 +8,6 @@ const bundles = {
   'preview-motion': 'export { animate } from "motion/mini";',
   'demo/driver': 'export { driver } from "driver.js"; import "driver.js/dist/driver.css";',
   'demo/search': 'export { default as Fuse } from "fuse.js";',
-  'demo/auto-animate': 'export { default as autoAnimate } from "@formkit/auto-animate";',
   'demo/lucide': `export {
     createElement, Mail, GraduationCap, MessagesSquare, Search, Eye, EyeOff,
     Copy, Pencil, Trash2, Plus, ShieldCheck, Dices, Save, ChevronRight, CircleHelp
