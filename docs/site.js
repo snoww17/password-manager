@@ -1,97 +1,25 @@
 "use strict";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-const cover = document.querySelector(".hero-art");
-if (cover) {
-  const imprint = cover.querySelector(".stone img");
-  let opening = null;
-
-  function resetCover() {
-    opening = null;
-    cover.classList.remove("opening-demo");
-  }
-
-  // Ссылки остаются обычными для новой вкладки и при отключённой анимации.
-  document.addEventListener("click", event => {
-    const link = event.target.closest("a");
-    if (!link || event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!link.hasAttribute("data-open-demo")) {
-      resetCover();
-      return;
-    }
-    if (opening) {
-      event.preventDefault();
-      return;
-    }
-    if (reduced.matches || !imprint?.naturalWidth || !imprint.getAnimations) return;
-    const box = cover.getBoundingClientRect();
-    if (box.top >= innerHeight || box.bottom <= 0) return;
-
-    cover.classList.add("opening-demo");
-    // В снимок для перехода должен попасть полностью проявившийся отпечаток.
-    const reveal = imprint.getAnimations().find(animation => animation.animationName === "reveal-print");
-    if (!reveal) return resetCover();
-    event.preventDefault();
-    opening = reveal;
-    // При смене настройки движения во время нажатия сразу завершаем переход.
-    const enter = () => {
-      if (opening === reveal) window.location.assign(link.href);
-    };
-    reveal.finished.then(enter, enter);
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && opening) resetCover();
-  });
-  window.addEventListener("pageshow", event => {
-    if (event.persisted) resetCover();
-  });
-
-  const sampleRows = Array.from(document.querySelectorAll(".vault-sample li"));
-  const nativeScroll = CSS.supports("animation-timeline: view()") && CSS.supports("animation-range: exit 0% exit 75%");
-  let frame = 0;
-  const clamp = value => Math.max(0, Math.min(1, value));
-
-  function paintScroll() {
-    frame = 0;
-    const bounds = cover.getBoundingClientRect();
-    const listTop = sampleRows[0]?.getBoundingClientRect().top;
-    const startTop = Math.min(bounds.top + window.scrollY, window.innerHeight * .74);
-    const progress = clamp((startTop - bounds.top) / Math.max(1, startTop + bounds.height * .32));
-    const shift = (42 * progress - 21).toFixed(2) + "%";
-    if (cover.style.getPropertyValue("--light-shift") !== shift) cover.style.setProperty("--light-shift", shift);
-    sampleRows.forEach((row, i) => {
-      // Stagger the rows evenly even when the interactive first row wraps.
-      const reveal = clamp((.90 - listTop / window.innerHeight - i * .075) / .22);
-      const value = reveal.toFixed(3);
-      if (row.style.getPropertyValue("--row-reveal") !== value) row.style.setProperty("--row-reveal", value);
-    });
-  }
-
-  function schedulePaint() {
-    if (!frame) frame = requestAnimationFrame(paintScroll);
-  }
-
-  function syncMotion() {
-    if (reduced.matches) {
-      window.removeEventListener("scroll", schedulePaint);
-      window.removeEventListener("resize", schedulePaint);
-      window.removeEventListener("pageshow", schedulePaint);
-      cancelAnimationFrame(frame);
-      frame = 0;
-      return;
-    }
-    window.addEventListener("scroll", schedulePaint, {passive: true});
-    window.addEventListener("resize", schedulePaint);
-    window.addEventListener("pageshow", schedulePaint);
-    schedulePaint();
-  }
-
-  if (!nativeScroll) {
-    reduced.addEventListener("change", syncMotion);
-    syncMotion();
-  }
+const menu = document.querySelector(".menu-toggle");
+const navigation = document.querySelector("#navigation");
+function setMenu(open) {
+  menu.setAttribute("aria-expanded", String(open));
+  navigation.classList.toggle("expanded", open);
 }
+menu.addEventListener("click", () => setMenu(!navigation.classList.contains("expanded")));
+document.addEventListener("click", event => {
+  if (!menu.contains(event.target)) setMenu(false);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && navigation.classList.contains("expanded")) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener("focusin", event => {
+  if (!menu.contains(event.target) && !navigation.contains(event.target)) setMenu(false);
+});
 
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(entries => {
@@ -100,7 +28,7 @@ if ("IntersectionObserver" in window) {
       if (isIntersecting) observer.unobserve(target);
     }
   }, {threshold: .12});
-  document.querySelectorAll(".enter").forEach(node => observer.observe(node));
+  document.querySelectorAll(".enter, .vault-sample li").forEach(node => observer.observe(node));
 }
 document.querySelectorAll(".detail-toggle").forEach(button => {
   button.addEventListener("click", () => {

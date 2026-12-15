@@ -1,0 +1,61 @@
+@font-face {
+  font-family: Onest; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("onest-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: Onest; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("onest-cyrillic.woff2") format("woff2"); unicode-range: U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+.scenery {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1;
+  background: radial-gradient(ellipse at 50% 62%, #233344, transparent 62%),
+              linear-gradient(#080a0d 3%, #121b25 72%, #080a0d);
+}
+.scenery::before, .scenery::after { content: ""; position: absolute; inset: 0 }
+.scenery::before {
+  top: auto; height: clamp(52%, 38vw, 72%);
+  background: url("fjord.webp") center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 30%, black 83%, transparent);
+  opacity: .63;
+}
+.scenery::after {
+  background: radial-gradient(ellipse 42% 59% at 50% 60%, #0c1622f2, #0d1620b8 36%, transparent 90%),
+              linear-gradient(0deg,#080a0d 0%,#080a0d59 16%, transparent 47%);
+}
+[data-mode="light"] .scenery { background: linear-gradient(#f5f8fc, #cdddea 66%, #edf2f7) }
+[data-mode="light"] .scenery::before { opacity: .57 }
+[data-mode="light"] .scenery::after {
+  background: radial-gradient(ellipse 47% 60% at 50% 57%, #eff7ff 8%, #e8f3fbba 44%, transparent 94%),
+              linear-gradient(0deg,#edf2f7, #edf2f744 16%, transparent 43%);
+}
+.snow { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1 }
+.emblem { display: block; position: relative; flex: none; aspect-ratio: 1; isolation: isolate }
+.emblem svg { display: block; width: 100%; height: 100%; overflow: visible }
+.emblem .crystal { transform-origin: 60px 75px }
+.emblem .shackle { transform-origin: 33px 52px }
+.auth-screen .shackle { transform: translate(-2px,-4px) rotate(-17deg) }
+[data-mode="light"] .emblem { --rim: #4a6378; --glint: #fff; --edge: #233649 }
+[data-mode="dark"] .emblem { --rim: #99aec1; --glint: #fff; --edge: #415265 }
+@media (max-aspect-ratio: 1/1) {
+  .scenery::before { height: 46%; background-size: 154% 100% }
+  .scenery::after { background: linear-gradient(transparent 53%,#080f19a6 69%,transparent 80%,#080a0d) }
+  [data-mode="light"] .scenery::after { background: linear-gradient(transparent 45%,#e0ebf5d6 68%,transparent 80%,#edf2f7) }
+}
+.shard {
+  position: absolute; left: 50%; top: 54%; height: 5px; width: 3px;
+  pointer-events: none; background: var(--ice); clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+@view-transition { navigation: auto }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-shift]) body:not([data-unlocked]) .emblem { view-transition-name: lock }
+  :root:not([data-shift])::view-transition-group(lock) {
+    animation-duration: 620ms; animation-delay: 120ms;
+    animation-timing-function: var(--ease); animation-fill-mode: both;
+  }
+  ::view-transition-old(lock) { display: none }
+  ::view-transition-new(lock) { animation: none; mix-blend-mode: normal }
+  :root:not([data-shift])::view-transition-old(root) {
+    animation: leave .31s var(--smooth) both; z-index: 1; mix-blend-mode: normal;
+  }
+  :root:not([data-shift])::view-transition-new(root) { animation: none; mix-blend-mode: normal }
+}
