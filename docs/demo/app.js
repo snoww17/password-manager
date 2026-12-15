@@ -1,4 +1,4 @@
-import { demoMode } from './config.js?v=6750e46d';
+import { demoMode } from './config.js?v=600f552f';
 import { createSearch } from './entry-search.js';
 import { updateRows, stopListMotion } from './list-motion.js';
 import {
@@ -50,7 +50,7 @@ let confirmation;
 let strengthTimer;
 let strengthRequest = 0;
 const strengthLabels = ['Очень слабый', 'Слабый', 'Недостаточно надёжный', 'Надёжный', 'Очень надёжный'];
-const demoApi = demoMode ? (await import('./demo.js?v=4ad231fa')).demoApi : null;
+const demoApi = demoMode ? (await import('./demo.js?v=c868408c')).demoApi : null;
 $('security-open').hidden = !demoMode;
 
 class ApiError extends Error {

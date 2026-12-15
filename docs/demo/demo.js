@@ -1,5 +1,5 @@
 import { scoreEntries, isWeak } from './strength.js?v=dae62013';
-import { DEMO_PASSWORD } from './credentials.js';
+import { DEMO_PASSWORD } from './credentials.js?v=a1b6f695';
 
 const alphabets = {
   lower: 'abcdefghijklmnopqrstuvwxyz',

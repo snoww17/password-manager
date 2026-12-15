@@ -1,4 +1,4 @@
-import { DEMO_PASSWORD } from '../demo/credentials.js';
+import { DEMO_PASSWORD } from '../demo/credentials.js?v=a1b6f695';
 
 const alphabets = {
   lower: 'abcdefghijklmnopqrstuvwxyz',

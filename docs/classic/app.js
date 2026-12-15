@@ -16,7 +16,7 @@ const state = {
 let searchTimer;
 let passwordTimer;
 let confirmation;
-const demoApi = demoMode ? (await import('./demo.js?v=2')).demoApi : null;
+const demoApi = demoMode ? (await import('./demo.js?v=8c153850')).demoApi : null;
 
 class ApiError extends Error {
   constructor(status, detail) {
@@ -513,7 +513,7 @@ $('delete-dialog').addEventListener('close', (event) => {
 });
 
 if (demoMode) {
-  const { setupDemoLogin } = await import('../demo/credentials.js');
+  const { setupDemoLogin } = await import('../demo/credentials.js?v=a1b6f695');
   setupDemoLogin();
   $('demo-notice').hidden = false;
   $('demo-credentials').hidden = false;
