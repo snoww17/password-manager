@@ -1,9 +1,9 @@
 import { demoMode } from './config.js?v=6750e46d';
 import { createSearch } from './entry-search.js';
-import { autoAnimate } from './auto-animate.js';
+import { updateRows, stopListMotion } from './list-motion.js';
 import {
   createElement, Search, Eye, EyeOff, Copy, Pencil, Trash2, Plus, ShieldCheck,
-  Dices, Save, ChevronRight, CircleHelp,
+  Dices, Save, CircleHelp,
 } from './lucide.js';
 import { scoreEntries, prepareEstimator, stopEstimator } from './strength.js?v=dae62013';
 import { avatarChanges, avatarIcon, clearAvatarPicker, clearAvatars, openAvatarPicker, showAvatar } from './avatars.js';
@@ -15,7 +15,7 @@ function icon(shape) {
 
 for (const [id, shape] of Object.entries({
   'start-tour': CircleHelp, 'security-tour': CircleHelp, 'security-open': ShieldCheck,
-  'new-entry': Plus, 'show-password': Eye, 'copy-password': Copy, 'edit-entry': Pencil,
+  'new-entry': Plus, 'show-password': Eye, 'copy-login': Copy, 'copy-password': Copy, 'edit-entry': Pencil,
   'delete-entry': Trash2, generate: Dices, save: Save,
 })) $(id).prepend(icon(shape));
 $('search').before(icon(Search));
@@ -32,12 +32,12 @@ $('auth-eye').addEventListener('click', () => masterVisible($('auth-password').t
 
 const screens = ['auth', 'vault', 'detail', 'editor', 'security'];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let listMotion;
 let tour;
 const state = {
   token: null,
   screen: 'auth',
   navigation: 0,
+  records: new Map(),
   search: null,
   entry: null,
   editing: null,
@@ -155,6 +155,10 @@ function show(screen) {
 function resetSession(info = '') {
   stopEstimator();
   state.token = null;
+  state.records.clear();
+  $('risk-count').hidden = true;
+  $('toast').hidden = true;
+  clearTimeout(toastTimer);
   delete document.body.dataset.unlocked;
   state.search = null;
   state.entry = null;
@@ -172,7 +176,7 @@ function resetSession(info = '') {
   $('detail-service').textContent = '';
   $('detail-login').textContent = '';
   $('auth-form').reset();
-  if ($('delete-dialog').open) $('delete-dialog').close('cancel');
+  closeDelete();
   setAuthMode(false);
   show('auth');
   message('global-message', info);
@@ -217,28 +221,72 @@ async function openVault(username, token) {
   if (demoMode && state.token === token) prepareEstimator();
 }
 
-async function openList(notice = '', removedId = null) {
+async function openList() {
   state.entry = null;
   show('vault');
-  await loadEntries(notice, removedId);
+  await loadEntries();
 }
 
-function stopListMotion() {
-  listMotion?.destroy();
-  listMotion = null;
-  for (const row of $('entries').querySelectorAll('li[inert]')) row.remove();
+let toastTimer;
+function toast(text, error = false) {
+  clearTimeout(toastTimer);
+  const el = $('toast');
+  el.textContent = text;
+  el.classList.remove('leaving');
+  el.dataset.type = error ? 'error' : 'success';
+  el.hidden = false;
+  toastTimer = setTimeout(() => {
+    el.classList.add('leaving');
+    toastTimer = setTimeout(() => { el.hidden = true; }, reducedMotion.matches ? 0 : 210);
+  }, 2100);
 }
 
-function startListMotion() {
-  if (!reducedMotion.matches && Element.prototype.animate) {
-    listMotion = autoAnimate($('entries'), { duration: 190, easing: 'ease-out' });
+const checkTimers = new WeakMap();
+function copied(button, label) {
+  toast(label);
+  clearTimeout(checkTimers.get(button));
+  button.classList.add('copied');
+  checkTimers.set(button, setTimeout(() => button.classList.remove('copied'), 1450));
+}
+
+async function copyLogin(entry, button) {
+  const navigation = state.navigation;
+  try {
+    await navigator.clipboard.writeText(entry.login);
+    if (navigation === state.navigation) copied(button, 'Логин скопирован');
+  } catch {
+    if (navigation === state.navigation) toast('Браузер заблокировал копирование логина.', true);
   }
 }
 
-reducedMotion.addEventListener('change', () => {
-  stopListMotion();
-  if (state.screen === 'vault' && state.search) startListMotion();
-});
+// The demo worker returns IDs only. Ignore a late report after a navigation or another deletion.
+let reportId = 0;
+async function updateRiskCount() {
+  if (!demoMode) return;
+  const request = ++reportId;
+  const {navigation} = state;
+  const count = $('risk-count');
+  count.hidden = true;
+  try {
+    const report = await api('/security');
+    if (request !== reportId || navigation !== state.navigation) return;
+    const total = new Set([...report.weak, ...report.reused]).size;
+    count.textContent = String(total);
+    count.setAttribute('aria-label', 'Записей с проблемами: ' + total);
+    count.hidden = false;
+  } catch { /* The full check has a retry action on the security screen. */ }
+}
+
+function actionButton(entry, action, shape, title) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'tool';
+  button.dataset.action = action;
+  button.title = title;
+  button.setAttribute('aria-label', title + ' «' + entry.service + '», ' + entry.login);
+  button.append(icon(shape));
+  return button;
+}
 
 function entryButton(entry, position, active) {
   const item = document.createElement('li');
@@ -260,20 +308,24 @@ function entryButton(entry, position, active) {
   login.textContent = entry.login;
   info.append(name, login);
 
-  const arrow = createElement(ChevronRight, { class: 'entry-arrow', 'aria-hidden': 'true' });
-  button.append(icon, info, arrow);
-  item.append(button);
+  button.append(icon, info);
+  const actions = document.createElement('span');
+  actions.className = 'row-tools';
+  actions.append(
+    actionButton(entry, 'copy', Copy, 'Копировать логин'),
+    actionButton(entry, 'edit', Pencil, 'Редактировать запись'),
+    actionButton(entry, 'delete', Trash2, 'Удалить запись'),
+  );
+  item.append(button, actions);
   return item;
 }
 
-function renderEntries() {
+function renderEntries(removedId) {
   const query = $('search').value.trim();
   const entries = state.search?.(query) ?? [];
   const { listRequest, navigation } = state;
   const active = () => listRequest === state.listRequest && navigation === state.navigation;
   const list = $('entries');
-  // AutoAnimate temporarily puts outgoing rows back into the list. Only
-  // reconcile live buttons, preserving their identity when their order changes.
   const rows = new Map(Array.from(list.querySelectorAll('li:not([inert])'), row =>
     [row.firstElementChild.dataset.entryId, row]));
   const ordered = entries.map((entry, index) => {
@@ -282,29 +334,19 @@ function renderEntries() {
     rows.delete(key);
     return row;
   });
-  for (const row of rows.values()) {
-    row.inert = true;
-    row.remove();
-  }
-  let cursor = list.firstElementChild;
-  for (const row of ordered) {
-    while (cursor?.inert) cursor = cursor.nextElementSibling;
-    if (row === cursor) cursor = cursor.nextElementSibling;
-    else list.insertBefore(row, cursor);
-  }
+  updateRows(list, ordered, removedId);
   $('count').textContent = state.search ? `${query ? 'Найдено' : 'Записей'}: ${entries.length}` : '';
   $('empty').hidden = !state.search || entries.length > 0;
   $('empty').textContent = query ? 'По вашему запросу ничего не найдено.' : 'Записей пока нет. Добавьте первую.';
 }
 
-async function loadEntries(notice = '', removedId = null) {
+async function loadEntries() {
   const request = ++state.listRequest;
   const navigation = state.navigation;
   stopListMotion();
   const list = $('entries');
-  const removed = removedId && Array.from(list.children).find(row =>
-    row.firstElementChild.dataset.entryId === String(removedId));
-  const position = removed && Array.from(list.children).indexOf(removed);
+  state.records.clear();
+  $('risk-count').hidden = true;
   state.search = null;
   list.replaceChildren();
   renderEntries();
@@ -314,17 +356,11 @@ async function loadEntries(notice = '', removedId = null) {
   try {
     const entries = await api('/entries');
     if (request !== state.listRequest || navigation !== state.navigation) return;
+    state.records = new Map(entries.map(entry => [String(entry.id), entry]));
     state.search = createSearch(entries);
+    message('list-message');
     renderEntries();
-    message('list-message', notice);
-    // Deletion is confirmed on a different screen. Restore the departing
-    // row for one paint so its neighbours can visibly close the gap.
-    if (removed && !reducedMotion.matches) {
-      removed.inert = true;
-      list.insertBefore(removed, list.children[position] ?? null);
-      requestAnimationFrame(() => requestAnimationFrame(() => removed.remove()));
-    }
-    startListMotion();
+    void updateRiskCount();
   } catch (error) {
     if (request !== state.listRequest || navigation !== state.navigation) return;
     message('list-message', describeError(error), 'error');
@@ -348,7 +384,8 @@ async function openDetail(id, notice = '') {
     $('detail-service').textContent = entry.service;
     $('detail-login').textContent = entry.login;
     $('detail-content').hidden = false;
-    message('detail-message', notice);
+    message('detail-message');
+    if (notice) toast(notice);
     const icon = avatarIcon(entry.service);
     $('detail-avatar').replaceChildren(icon);
     void showAvatar(api, entry, icon, () => navigation === state.navigation);
@@ -440,13 +477,14 @@ function updateStrength() {
 
 function openEditor(entry = null, fixing = false) {
   prepareEstimator();
+  state.fromList = state.screen === 'vault';
   state.editing = entry;
   state.fixing = fixing;
   $('entry-form').reset();
   $('generator').open = fixing;
   setPasswordVisible(false);
   $('editor-title').textContent = entry ? 'Редактирование записи' : 'Новая запись';
-  $('editor-back-label').textContent = fixing ? 'К безопасности' : entry ? 'К записи' : 'К списку';
+  $('editor-back-label').textContent = fixing ? 'К безопасности' : entry && !state.fromList ? 'К записи' : 'К списку';
   $('service').value = entry?.service ?? '';
   $('login').value = entry?.login ?? '';
   $('entry-password').required = !entry;
@@ -463,7 +501,7 @@ function openEditor(entry = null, fixing = false) {
 
 function leaveEditor() {
   if (state.fixing) return openSecurity();
-  return state.editing ? openDetail(state.editing.id) : openList();
+  return state.editing && !state.fromList ? openDetail(state.editing.id) : openList();
 }
 
 $('auth-form').addEventListener('submit', (event) => {
@@ -514,12 +552,22 @@ $('security-open').addEventListener('click', () => void openSecurity());
 $('security-back').addEventListener('click', () => void openList());
 $('security-retry').addEventListener('click', () => void openSecurity());
 for (const id of ['service', 'login', 'entry-password']) $(id).addEventListener('input', updateStrength);
-$('search').addEventListener('input', renderEntries);
+$('search').addEventListener('input', () => renderEntries());
 $('retry').addEventListener('click', () => void loadEntries());
 document.querySelector('[data-back]').addEventListener('click', () => void openList());
 $('entries').addEventListener('click', (event) => {
   const button = event.target.closest('[data-entry-id]');
-  if (button) void openDetail(button.dataset.entryId);
+  if (button) return void openDetail(button.dataset.entryId);
+  const action = event.target.closest('[data-action]');
+  if (!action || state.screen !== 'vault' || action.closest('[inert]')) return;
+  const id = action.closest('li').querySelector('[data-entry-id]').dataset.entryId;
+  const entry = state.records.get(id);
+  if (!entry) return;
+  switch (action.dataset.action) {
+    case 'delete': askDelete(entry); break;
+    case 'edit': openEditor(entry); break;
+    case 'copy': void copyLogin(entry, action); break;
+  }
 });
 $('editor-back').addEventListener('click', () => void leaveEditor());
 $('cancel').addEventListener('click', () => void leaveEditor());
@@ -624,6 +672,7 @@ $('show-password').addEventListener('click', () => {
   if ($('password-value').hidden) confirmPassword('show');
   else hidePassword();
 });
+$('copy-login').addEventListener('click', () => void copyLogin(state.entry, $('copy-login')));
 $('copy-password').addEventListener('click', () => confirmPassword('copy'));
 $('confirm-cancel').addEventListener('click', cancelConfirmation);
 $('password-dialog').addEventListener('cancel', (event) => {
@@ -672,7 +721,7 @@ $('password-form').addEventListener('submit', (event) => {
           await navigator.clipboard.writeText(await password);
         }
         if (confirmation !== request) return;
-        message('detail-message', 'Пароль скопирован.');
+        copied($('copy-password'), 'Пароль скопирован');
       }
       cancelConfirmation();
     } catch (error) {
@@ -685,24 +734,69 @@ $('password-form').addEventListener('submit', (event) => {
   });
 });
 
-$('delete-entry').addEventListener('click', () => {
-  const dialog = $('delete-dialog');
-  dialog.returnValue = '';
-  dialog.showModal();
+let pendingDelete = null;
+const deletion = $('delete-dialog');
+
+function askDelete(entry) {
+  if (!entry || !state.token || pendingDelete || deletion.open) return;
+  if (state.screen === 'detail') hidePassword();
+  pendingDelete = {id: String(entry.id), navigation: state.navigation, busy: false};
+  $('delete-title').textContent = `Удалить запись «${entry.service}»?`;
+  $('delete-submit').disabled = $('delete-cancel').disabled = false;
+  $('delete-submit').textContent = 'Удалить';
+  message('delete-message');
+  deletion.showModal();
+  $('delete-cancel').focus();
+}
+
+function closeDelete() {
+  pendingDelete = null;
+  if (deletion.open) deletion.close();
+  $('delete-title').textContent = 'Удалить запись?';
+  message('delete-message');
+}
+
+$('delete-entry').addEventListener('click', () => askDelete(state.entry));
+$('delete-cancel').addEventListener('click', closeDelete);
+deletion.addEventListener('cancel', event => {
+  event.preventDefault();
+  if (!pendingDelete?.busy) closeDelete();
 });
-$('delete-dialog').addEventListener('close', (event) => {
-  const id = state.entry?.id;
-  if (event.currentTarget.returnValue !== 'delete' || !id) return;
-  const navigation = state.navigation;
-  void whileBusy(['delete-entry', 'edit-entry'], async () => {
-    message('detail-message', 'Удаляем запись…', 'loading');
-    try {
-      await api(`/entries/${id}`, { method: 'DELETE' });
-      if (navigation === state.navigation) await openList('Запись удалена.', id);
-    } catch (error) {
-      if (navigation === state.navigation) message('detail-message', describeError(error), 'error');
-    }
-  });
+$('delete-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const request = pendingDelete;
+  if (!request || request.busy || request.navigation !== state.navigation || !state.token) return;
+  request.busy = true;
+  $('delete-submit').disabled = $('delete-cancel').disabled = true;
+  $('delete-submit').textContent = 'Удаляем…';
+  message('delete-message');
+  const current = () => request === pendingDelete && request.navigation === state.navigation;
+  try {
+    await api(`/entries/${request.id}`, {method: 'DELETE'});
+  } catch (error) {
+    if (!current()) return;
+    request.busy = false;
+    $('delete-submit').disabled = $('delete-cancel').disabled = false;
+    $('delete-submit').textContent = 'Удалить';
+    message('delete-message', 'Не удалось удалить запись. ' + describeError(error), 'error');
+    $('delete-cancel').focus();
+    return;
+  }
+  if (!current()) return;
+  closeDelete();
+  if (state.screen === 'vault') {
+    const row = $('entries').querySelector('[data-entry-id="' + request.id + '"]')?.closest('li');
+    const next = row?.nextElementSibling ?? row?.previousElementSibling;
+    state.records.delete(request.id);
+    state.search = createSearch([...state.records.values()]);
+    renderEntries(request.id);
+    const focus = next?.isConnected && !next.inert ? next.querySelector('.entry-button') : $('search');
+    focus.focus({preventScroll: true});
+    void updateRiskCount();
+  } else {
+    void openList();
+  }
+  toast('Запись удалена');
 });
 
 function fillDemo() {

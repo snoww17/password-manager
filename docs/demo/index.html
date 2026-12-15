@@ -20,7 +20,6 @@
   <link rel="modulepreload" href="./entry-search.js">
   <link rel="modulepreload" href="./search.js">
   <link rel="modulepreload" href="./lucide.js">
-  <link rel="modulepreload" href="./auto-animate.js">
   <link rel="modulepreload" href="./avatars.js">
   <script type="module" src="./app.js?v=arctic1"></script>
 </head>
@@ -111,7 +110,7 @@
         </div>
         <div class="vault-actions">
           <button id="start-tour" class="button button-quiet" type="button" hidden>Начать тур</button>
-          <button id="security-open" class="button button-outline" type="button" hidden>Безопасность</button>
+          <button id="security-open" class="button button-outline" type="button" hidden>Безопасность<span id="risk-count" hidden></span></button>
           <button id="new-entry" class="button button-primary" type="button">Новая запись</button>
         </div>
       </div>
@@ -125,7 +124,7 @@
         </div>
         <p id="list-message" class="message" role="status" hidden></p>
         <button id="retry" class="button button-quiet" type="button" hidden>Повторить загрузку</button>
-        <div class="entry-columns" aria-hidden="true"><span>Сервис</span><span>Логин</span></div>
+        <div class="entry-columns" aria-hidden="true"><span>Сервис</span><span>Логин</span><span>Действия</span></div>
         <ul id="entries" class="entry-list" aria-label="Сохранённые записи"></ul>
         <p id="empty" class="empty muted" hidden></p>
       </div>
@@ -166,7 +165,9 @@
         <div id="detail-content" hidden>
           <dl class="details">
             <div><dt>Сервис</dt><dd id="detail-service"></dd></div>
-            <div><dt>Логин</dt><dd id="detail-login"></dd></div>
+            <div><dt>Логин</dt><dd class="login-line"><span id="detail-login"></span>
+                <button id="copy-login" type="button" class="tool" aria-label="Копировать логин" title="Копировать логин"></button>
+              </dd></div>
             <div>
               <dt>Пароль</dt>
               <dd class="password-line">
@@ -255,13 +256,16 @@
     </form>
   </dialog>
 
-  <dialog id="delete-dialog" aria-labelledby="delete-title">
-    <form method="dialog">
+  <div id="toast" role="status" hidden></div>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <form id="delete-form">
       <h2 id="delete-title">Удалить запись?</h2>
-      <p class="muted">Сохранённый логин и пароль будут удалены из хранилища.</p>
+      <p class="muted" id="delete-description">Сохранённые логин и пароль будут удалены из хранилища.</p>
+      <p class="message" id="delete-message" role="alert" hidden></p>
       <div class="actions">
-        <button class="button button-quiet" value="cancel" autofocus>Отмена</button>
-        <button class="button button-danger-solid" value="delete">Удалить</button>
+        <button id="delete-cancel" class="button button-outline" type="button" value="cancel" autofocus>Отмена</button>
+        <button id="delete-submit" type="submit" class="button button-danger-solid" value="delete">Удалить</button>
       </div>
     </form>
   </dialog>
