@@ -5,6 +5,7 @@ body:not([data-unlocked]) #demo-notice, body:not(:has(#demo-credentials:not([hid
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
 }
 .top-inner { min-height: var(--header); gap: 0 24px }
+.top-inner .brand { white-space: nowrap }
 .top-tools { margin-left: auto; gap: 0 }
 .account { border-left: 1px solid var(--line); margin-left: 12px; padding-left: 20px; font-size: .9rem }
 .account-name { max-width: 13ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -45,10 +46,10 @@ body:has(.auth-screen:not([hidden])) main { padding: 0; width: min(460px, 100% -
   box-shadow: inset 0 1px 0 #ffffff17, 0 20px 62px var(--shade);
 }
 .plate { position: absolute; inset: 0; z-index: -1 }
-.auth-screen .emblem { width: 73px; margin: 0 auto 15px }
+.auth-screen .emblem { width: 77px; margin: 0 auto 15px }
 .auth-heading { text-align: center; margin-bottom: 19px }
 .auth-heading h1 { font-size: clamp(1.46rem,6.6vw,2rem); letter-spacing: -.045em; font-weight: 550 }
-#auth-description { font-size: .94rem; margin-top: 12px }
+#auth-description { font-size: .94rem; margin-top: 12px; text-wrap: balance }
 .demo-login {
   margin-top: 14px; padding: 0 13px; display: flex; align-items: center; flex-wrap: wrap;
   gap: 0 7px; color: var(--muted); font-size: .86rem; background: var(--line); border-radius: 10px;
@@ -80,9 +81,9 @@ body:has(.auth-screen:not([hidden])) main { padding: 0; width: min(460px, 100% -
   .top-tools .button-small { padding-inline: 9px }
 }
 @media (max-width: 540px) {
-  .top-inner { display: grid; grid-template-columns: auto 1fr; padding: 7px 0 }
-  .site-home { grid-row: 2; justify-self: start; min-height: 36px }
-  .auth-screen { min-height: calc(100svh - 94px); padding-top: 10px }
+  .top-inner { display: grid; grid-template-columns: auto 1fr; grid-template-rows: var(--header) auto }
+  .site-home { grid-row: 2; justify-self: start; min-height: 40px; margin-block: -6px 2px }
+  .auth-screen { min-height: calc(100svh - 102px); padding-top: 10px }
   .auth-panel { padding-inline: 20px }
   .demo-login { padding-inline: 10px; font-size: .8rem; gap: 0 4px }
   .demo-login code, .demo-login button { font-size: .82rem }
@@ -169,6 +170,8 @@ body:has(.auth-screen:not([hidden])) main { padding: 0; width: min(460px, 100% -
 @media (max-width: 900px) {
   .entry-columns { display: none }
   .entry-info { grid-template-columns: minmax(0,1fr); gap: 0 }
+  .entry-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere }
+  .entry-info > .entry-name { white-space: normal; line-height: 1.28 }
   .entry-list li { --side: 0px; --inset: 54px }
   .vault-actions { gap: 8px }
 }
@@ -180,6 +183,11 @@ body:has(.auth-screen:not([hidden])) main { padding: 0; width: min(460px, 100% -
   .vault-actions .button { font-size: .86rem; padding: 8px 6px; gap: 5px }
   .vault-actions { display: contents }
   #vault .page-head { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px }
+  #security .page-head { display: contents }
+  #security { display: grid; grid-template-columns: 1fr auto; align-items: center }
+  #security-tour { grid-area: 1/2; padding-inline: 5px }
+  #security-title { grid-column: 1/-1; margin: 15px 0 22px }
+  #security-results, #security-message, #security-retry { grid-column: 1/-1 }
   #start-tour { grid-area: 1/2; justify-self: end; padding-right: 0 }
   #risk-count { padding: 0 4px; min-width: 18px }
   .list-toolbar { margin-bottom: 10px; gap: 12px }
@@ -187,7 +195,7 @@ body:has(.auth-screen:not([hidden])) main { padding: 0; width: min(460px, 100% -
   .count { font-size: .8rem }
   .entry-list li { --tools: 132px; --inset: 46px; gap: 2px; margin-right: -9px }
   .entry-button { min-height: 71px }
-  .entry-name { font-size: .93rem }
+  .entry-name { font-size: .93rem; line-height: 1.32 }
   .entry-login { font-size: .8rem }
   .entry-icon { width: 36px; height: 38px; font-size: .8rem; border-radius: 10px }
   .tool .action-icon { width: 17px; height: 17px }
@@ -196,6 +204,7 @@ body:has(.auth-screen:not([hidden])) main { padding: 0; width: min(460px, 100% -
   .entry-button { grid-template-columns: minmax(0,1fr) }
   .entry-button .entry-icon { display: none }
   #vault-title { font-size: 1.64rem }
+  #security-tour { padding: 0; gap: 4px; font-size: .82rem }
   .vault-actions .button { font-size: .8rem; gap: 2px }
   #security-open .action-icon { display: none }
 }
@@ -265,6 +274,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0 }
 .issue-card p { margin-top: 14px; font-size: .92rem }
 .issue-list { list-style: none; padding: 0; margin-top: 22px }
 .issue-list li, .issue-empty { border-top: 1px solid var(--line); padding-block: 14px; animation: enter .28s var(--ease) }
+.issue-list li > div { min-width: 0 }
 .issue-list strong { font-weight: 540 }
 .issue-list span { display: block; color: var(--muted); font-size: .86rem }
 .issue-list .button { font-size: .86rem; padding: 9px 11px }
@@ -285,6 +295,7 @@ dialog {
   width: min(428px,100% - 32px); color: var(--paper); padding: clamp(20px,4vw,30px);
   overflow-wrap: anywhere;
 }
+dialog { background-color: var(--surface) }
 dialog[open] { animation: enter .25s var(--ease) }
 dialog::backdrop { background: #02070ec2; animation: fade .22s }
 dialog h2 { margin-bottom: 15px }

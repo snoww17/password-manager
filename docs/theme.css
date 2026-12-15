@@ -56,12 +56,14 @@ button, input, textarea { font: inherit; color: inherit }
 a, button, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
 button, summary { cursor: pointer }
 button { padding: 0; border: 0; background: none }
+button.snow-switch:disabled { cursor: default }
 button:disabled { opacity: .63; cursor: wait }
 [hidden] { display: none !important }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
 h1:focus, main:focus { outline: none }
 ::selection { color: var(--ink); background: var(--accent) }
 .skip, .skip-link { position: fixed; top: -8rem; left: 1rem; z-index: 20; padding: 12px; background: var(--base) }
+.skip:not(:focus), .skip-link:not(:focus) { clip-path: inset(50%) }
 .skip:focus, .skip-link:focus { top: 1rem }
 .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
 .wrap, .top-inner { width: min(1376px, 100% - var(--gutter) * 2); margin: auto }
@@ -122,9 +124,9 @@ input:not([type="checkbox"], [type="file"]):focus, textarea:focus {
 @keyframes enter { from { opacity: 0; transform: translateY(12px) } }
 @keyframes fade { from { opacity: 0 } }
 @keyframes leave { to { opacity: 0 } }
-@keyframes sweep { from { transform: translateX(-8px); opacity: 0 } }
 @media (max-width: 760px) { :root { --header: 66px } .brand { font-size: 1.16rem; gap: 6px } .brand-mark { width: 24px } }
 @media (prefers-reduced-motion: reduce) {
+  :is(.button,.tool,.mode-switch,.menu-toggle,.snow-switch):is(:hover,:active) { transform: none }
   *, *::before, *::after {
     animation: none !important; transition: none !important; scroll-behavior: auto !important;
   }

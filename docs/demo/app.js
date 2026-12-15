@@ -172,6 +172,8 @@ function resetSession(info = '') {
   $('username').textContent = '';
   $('search').value = '';
   $('entries').replaceChildren();
+  $('detail-title').textContent = 'Запись';
+  $('delete-title').textContent = 'Удалить запись?';
   $('detail-content').hidden = true;
   $('detail-service').textContent = '';
   $('detail-login').textContent = '';
@@ -187,8 +189,8 @@ function setAuthMode(register) {
   state.register = register;
   $('auth-title').textContent = register ? 'Создание аккаунта' : 'Вход в хранилище';
   $('auth-description').textContent = register
-    ? 'Придумайте имя пользователя и мастер-пароль.'
-    : 'Введите имя пользователя и мастер-пароль.';
+    ? 'Выберите логин и мастер-пароль.'
+    : 'Введите данные своего аккаунта.';
   $('auth-submit').textContent = register ? 'Создать аккаунт' : 'Войти';
   $('auth-toggle').textContent = register ? 'Уже есть аккаунт? Войти' : 'Создать аккаунт';
   $('auth-password').autocomplete = register ? 'new-password' : 'current-password';
@@ -785,7 +787,7 @@ $('delete-form').addEventListener('submit', async event => {
   if (!current()) return;
   closeDelete();
   if (state.screen === 'vault') {
-    const row = $('entries').querySelector('[data-entry-id="' + request.id + '"]')?.closest('li');
+    const row = [...$('entries').children].find(item => item.firstElementChild.dataset.entryId === request.id);
     const next = row?.nextElementSibling ?? row?.previousElementSibling;
     state.records.delete(request.id);
     state.search = createSearch([...state.records.values()]);

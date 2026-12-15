@@ -32,10 +32,10 @@ nav a:hover, .code-link:hover, .account-link:hover { color: var(--paper) }
 .emblem svg { transition: transform .2s var(--ease) }
 .emblem .crystal { transition: transform .4s var(--ease) }
 #hero-name {
-  font-size: min(15.8vw, 16svh, 11rem); letter-spacing: -.078em;
+  font-size: min(15.8vw, 16svh, 11rem); letter-spacing: -.068em;
   font-weight: 510; line-height: 1; padding-right: .07em;
 }
-#hero-name span { font-weight: 570; color: var(--ice) }
+#hero-name span { margin-left: .018em; font-weight: 570; color: var(--ice) }
 .intro {
   color: var(--accent); font-weight: 450; margin-top: clamp(12px,2.4svh,26px);
   text-transform: uppercase; letter-spacing: .24em; font-size: clamp(.74rem,1.08vw,.98rem);
@@ -186,6 +186,10 @@ h2 { font-size: clamp(2.15rem,3.8vw,3.75rem); line-height: 1.1; letter-spacing: 
   .hero .emblem { width: 74px; margin-bottom: 10px }
   .hero .actions { margin-top: 20px; gap: 0 }
   .discover { right: var(--gutter); left: auto }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero :is(.ice-button,.emblem svg,.ice-button .arrow,.ice-button .flake,.emblem .crystal) { transform: none !important }
+  .ice-button::before { display: none }
 }
 html[data-edition="pages"] [data-local-contact],
 html:not([data-edition="pages"]) [data-public-contact],
