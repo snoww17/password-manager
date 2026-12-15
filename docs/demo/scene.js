@@ -48,6 +48,7 @@
   let visible = false;
   let frame = 0;
   let last = 0;
+  let nextPaint = 0;
   let width, height, flakes;
   const ctx = canvas.getContext("2d");
   const economy = navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 2 ||
@@ -74,7 +75,9 @@
 
   function paint(time) {
     frame = requestAnimationFrame(paint);
-    if (time - last < (economy ? 32 : 15)) return;
+    if (time + 1 < nextPaint) return;
+    const interval = 1000 / (economy ? 30 : 60);
+    nextPaint = (time - nextPaint >= interval ? time : nextPaint) + interval;
     const dt = Math.min((time - last) / 1000, .05);
     last = time;
     const light = root.dataset.mode === "light";
@@ -208,8 +211,12 @@
       : ["#hero-name", ".intro", ".actions", ".discover"];
     parts.forEach((selector, i) => {
       const node = document.querySelector(selector);
-      node.animate([{opacity: 0, transform: "translateY(13px)"}, {opacity: 1, transform: "none"}],
+      const entry = node.animate([{opacity: 0, transform: "translateY(13px)"}, {opacity: 1, transform: "none"}],
         {duration: 395, delay: 215 + 60 * i, easing, fill: "backwards"});
+      const showImmediately = () => entry.finish();
+      node.addEventListener("focusin", showImmediately, {once: true});
+      const cleanup = () => node.removeEventListener("focusin", showImmediately);
+      entry.finished.then(cleanup, cleanup);
     });
   }
   // pagereveal precedes the first paint. pageshow covers older engines and bfcache.

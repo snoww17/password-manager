@@ -48,6 +48,12 @@
 @view-transition { navigation: auto }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-shift]) body:not([data-unlocked]) .emblem { view-transition-name: lock }
+  :root:not([data-shift]) body:not([data-unlocked]) .brand { view-transition-name: brand }
+  :root:not([data-shift]) body:not([data-unlocked]) .snow-switch { view-transition-name: snow }
+  :root:not([data-shift]) body:not([data-unlocked]) .mode-switch { view-transition-name: mode }
+  ::view-transition-group(brand), ::view-transition-group(snow), ::view-transition-group(mode) {
+    animation-duration: .39s; animation-timing-function: var(--ease);
+  }
   :root:not([data-shift])::view-transition-group(lock) {
     animation-duration: 620ms; animation-delay: 120ms;
     animation-timing-function: var(--ease); animation-fill-mode: both;

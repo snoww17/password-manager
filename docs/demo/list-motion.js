@@ -33,6 +33,11 @@ export function updateRows(list, ordered, removedId) {
 
   const departing = old.find(row => row.firstElementChild.dataset.entryId === removedId);
   const top = departing?.offsetTop;
+  const height = departing?.getBoundingClientRect().height;
+  // With an unchanged search result, all following rows move the same distance.
+  // A fuzzy search can reveal other matches, so keep the full FLIP path for that case.
+  const closingGap = departing && old.length === ordered.length + 1 &&
+    old.filter(row => row !== departing).every((row, i) => row === ordered[i]);
   const ease = 'cubic-bezier(.22,1,.36,1)';
   for (const row of old) {
     if (keep.has(row)) continue;
@@ -55,6 +60,14 @@ export function updateRows(list, ordered, removedId) {
     else list.insertBefore(row, cursor);
   }
   if (!moving) return;
+  if (closingGap) {
+    for (const row of ordered.slice(old.indexOf(departing))) {
+      if (!before.has(row)) continue;
+      animate(row, [{transform: `translateY(${height}px)`}, {transform: 'none'}],
+        {duration: 235, delay: 40, easing: ease, fill: 'backwards'});
+    }
+    return;
+  }
   const positions = ordered.map(row => row.getBoundingClientRect());
   ordered.forEach((row, i) => {
     const {top, bottom} = positions[i];

@@ -759,7 +759,9 @@ function closeDelete() {
 }
 
 $('delete-entry').addEventListener('click', () => askDelete(state.entry));
-$('delete-cancel').addEventListener('click', closeDelete);
+$('delete-cancel').addEventListener('click', () => {
+  if (!pendingDelete?.busy) closeDelete();
+});
 deletion.addEventListener('cancel', event => {
   event.preventDefault();
   if (!pendingDelete?.busy) closeDelete();
@@ -769,10 +771,15 @@ $('delete-form').addEventListener('submit', async event => {
   const request = pendingDelete;
   if (!request || request.busy || request.navigation !== state.navigation || !state.token) return;
   request.busy = true;
-  $('delete-submit').disabled = $('delete-cancel').disabled = true;
-  $('delete-submit').textContent = 'Удаляем…';
-  message('delete-message');
   const current = () => request === pendingDelete && request.navigation === state.navigation;
+  // Only render a busy state if the operation spans more than one frame.
+  // The synchronous guard above also covers a second Enter in the same frame.
+  requestAnimationFrame(() => {
+    if (!current() || !request.busy) return;
+    $('delete-submit').disabled = $('delete-cancel').disabled = true;
+    $('delete-submit').textContent = 'Удаляем…';
+    message('delete-message');
+  });
   try {
     await api(`/entries/${request.id}`, {method: 'DELETE'});
   } catch (error) {
@@ -785,17 +792,25 @@ $('delete-form').addEventListener('submit', async event => {
     return;
   }
   if (!current()) return;
-  closeDelete();
   if (state.screen === 'vault') {
     const row = [...$('entries').children].find(item => item.firstElementChild.dataset.entryId === request.id);
     const next = row?.nextElementSibling ?? row?.previousElementSibling;
     state.records.delete(request.id);
     state.search = createSearch([...state.records.values()]);
     renderEntries(request.id);
-    const focus = next?.isConnected && !next.inert ? next.querySelector('.entry-button') : $('search');
-    focus.focus({preventScroll: true});
-    void updateRiskCount();
+    // Close after making the old button inert. The browser would otherwise
+    // restore focus to it and immediately have to lay out the list again.
+    closeDelete();
+    requestAnimationFrame(() => {
+      if (request.navigation !== state.navigation) return;
+      if (document.activeElement === document.body) {
+        const focus = next?.isConnected && !next.inert ? next.querySelector('.entry-button') : $('search');
+        focus.focus({preventScroll: true});
+      }
+      void updateRiskCount();
+    });
   } else {
+    closeDelete();
     void openList();
   }
   toast('Запись удалена');

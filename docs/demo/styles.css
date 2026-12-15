@@ -1,5 +1,7 @@
 body { position: relative; isolation: isolate; min-height: 100vh; min-height: 100svh; background: var(--surface) }
-body[data-unlocked] .scenery, body[data-unlocked] .snow-switch,
+.scenery { transition: opacity .38s var(--smooth), visibility .38s }
+body[data-unlocked] .scenery { opacity: 0; visibility: hidden }
+body[data-unlocked] .snow-switch,
 body:not([data-unlocked]) #demo-notice, body:not(:has(#demo-credentials:not([hidden]))) .demo-warning { display: none }
 .top-inner, .top-tools, .account, .vault-actions, .actions, .page-head, .list-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
