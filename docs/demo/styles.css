@@ -14,7 +14,7 @@ body[data-unlocked] .scenery { opacity: 0; visibility: hidden }
   background: url("./aurora-light.webp") center / 100% 100% no-repeat;
   opacity: 0; transition: opacity .24s var(--smooth);
 }
-body[data-unlocked] .aurora { opacity: .89; visibility: visible }
+body[data-unlocked] .aurora.enabled { opacity: .89; visibility: visible }
 /* Fade the text once, without restarting its transition on each inherited colour change. */
 .fade-mode:has(body[data-unlocked]), .fade-mode body[data-unlocked], .fade-mode .list-panel {
   transition: background-color .24s var(--smooth);
@@ -30,6 +30,7 @@ body[data-unlocked] .aurora { opacity: .89; visibility: visible }
   .aurora { mask-image: linear-gradient(transparent, #0009 12%, #0002 32% 80%, #000 97%) }
 }
 body[data-unlocked] .snow-switch,
+body:not([data-unlocked]) .aurora-switch,
 body:not([data-unlocked]) #demo-notice, body:not(:has(#demo-credentials:not([hidden]))) .demo-warning { display: none }
 .top-inner, .top-tools, .account, .vault-actions, .actions, .page-head, .list-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
@@ -113,6 +114,9 @@ body:has(.auth-screen:not([hidden])) main { padding: 0; width: min(460px, 100% -
 @media (max-width: 540px) {
   .top-inner { display: grid; grid-template-columns: auto 1fr; grid-template-rows: var(--header) auto }
   .site-home { grid-row: 2; justify-self: start; min-height: 40px; margin-block: -6px 2px }
+  body[data-unlocked] .top-inner { grid-template-columns: 1fr repeat(3, auto); column-gap: 0 }
+  body[data-unlocked] .top-tools { display: contents }
+  body[data-unlocked] .account { grid-area: 2 / 3 / 3 / 5; justify-self: end; border: 0; padding: 0; margin-top: -6px }
   .auth-screen { min-height: calc(100svh - 102px); padding-top: 10px }
   .auth-panel { padding-inline: 20px }
   .demo-login { padding-inline: 10px; font-size: .8rem; gap: 0 4px }

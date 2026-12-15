@@ -86,13 +86,13 @@ h1:focus, main:focus { outline: none }
 .mode-track { display: grid; place-items: center }
 .mode-track svg { grid-area: 1/1; transition: transform .36s var(--ease), opacity .2s }
 [data-mode="dark"] .mode-sun, [data-mode="light"] .mode-moon { opacity: 0; transform: rotate(-80deg) scale(.5) }
-.snow-switch { position: relative; color: var(--ice) }
-.snow-switch::after {
+:is(.snow-switch, .aurora-switch) { position: relative; color: var(--ice) }
+:is(.snow-switch, .aurora-switch)::after {
   content: ""; position: absolute; width: 24px; height: 1.75px; background: currentColor;
   transform: rotate(-45deg) scaleX(0); transition: transform .22s var(--ease);
 }
-.snow-switch[aria-checked="false"]::after { transform: rotate(-45deg) }
-.snow-switch[aria-checked="false"] svg { opacity: .55 }
+:is(.snow-switch, .aurora-switch)[aria-checked="false"]::after { transform: rotate(-45deg) }
+:is(.snow-switch, .aurora-switch)[aria-checked="false"] svg { opacity: .55 }
 .button {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   min-height: 46px; gap: 9px; padding: 10px 18px; border: 1px solid transparent;

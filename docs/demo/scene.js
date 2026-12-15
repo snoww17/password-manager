@@ -11,8 +11,11 @@
   const login = !!document.querySelector("#auth");
 
   const aurora = document.querySelector(".aurora");
-  if (aurora) {
-    const parallax = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  const auroraButton = document.querySelector(".aurora-switch");
+  if (aurora && auroraButton) {
+    const preference = "snowward.aurora";
+    const parallax = matchMedia("(hover: hover) and (pointer: fine)");
+    let enabled = true;
     let frame = 0, x = 0, y = 0;
     function move(event) {
       if (event.pointerType !== "mouse") return;
@@ -29,18 +32,37 @@
       frame = 0;
       aurora.style.removeProperty("translate");
     }
-    function syncParallax() {
-      if (parallax.matches && document.body.hasAttribute("data-unlocked")) {
+    function syncAurora() {
+      const active = enabled && document.body.hasAttribute("data-unlocked") && !document.hidden && !motion.matches;
+      auroraButton.setAttribute("aria-checked", String(enabled));
+      auroraButton.title = enabled ? "Выключить северное сияние" : "Включить северное сияние";
+      aurora.classList.toggle("enabled", enabled);
+      aurora.classList.toggle("running", active);
+      if (active && parallax.matches) {
         document.addEventListener("pointermove", move, {passive: true});
       } else {
         document.removeEventListener("pointermove", move);
         center();
       }
     }
+    function restoreAurora() {
+      try { enabled = localStorage.getItem(preference) !== "off"; } catch {}
+      syncAurora();
+    }
+    auroraButton.addEventListener("click", () => {
+      enabled = !enabled;
+      try { localStorage.setItem(preference, enabled ? "on" : "off"); } catch {}
+      syncAurora();
+    });
     document.documentElement.addEventListener("pointerleave", center);
     window.addEventListener("blur", center);
-    document.addEventListener("snowward:screen", syncParallax);
-    parallax.addEventListener("change", syncParallax);
+    window.addEventListener("pageshow", restoreAurora);
+    window.addEventListener("storage", event => { if (!event.key || event.key === preference) restoreAurora(); });
+    document.addEventListener("visibilitychange", syncAurora);
+    document.addEventListener("snowward:screen", syncAurora);
+    parallax.addEventListener("change", syncAurora);
+    motion.addEventListener("change", syncAurora);
+    restoreAurora();
   }
 
   // Six branches around a hollow hexagon. The same cut is used on the button and the lock.
