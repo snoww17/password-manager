@@ -102,7 +102,9 @@ function switchMode(event) {
 for (const event of ["pagehide", "resize", "scroll"]) {
   window.addEventListener(event, finishReveal, {passive: true});
 }
-reduceMotion.addEventListener("change", finishReveal);
+reduceMotion.addEventListener("change", event => {
+  if (event.matches) finishReveal();
+});
 document.addEventListener("click", event => {
   if (reveal && !event.target.closest(".mode-switch")) finishReveal();
 }, true);
