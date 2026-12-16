@@ -16,9 +16,9 @@
   <link rel="stylesheet" href="demo/scene.css?v=ec957535">
   <link rel="preload" href="demo/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="demo/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=795354d5">
+  <link rel="stylesheet" href="style.css?v=60ae73bd">
   <script defer src="site.js?v=arctic1"></script>
-  <script type="module" src="sample.js?v=3ea4e0c1"></script>
+  <script type="module" src="sample.js?v=c60b6e8e"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">К содержанию</a>
@@ -78,15 +78,37 @@
       <div class="project-grid">
         <div class="project-text enter">
           <h2 id="project-title">Проверка паролей</h2>
-          <p>У «Почты» слабый пароль. Нажмите «Исправить», создайте новый и посмотрите, как изменится оценка.</p>
+          <p>У «Почты» слабый пароль. Нажмите «Исправить», чтобы увидеть его, создать новый и сравнить их надёжность.</p>
         </div>
         <figure class="vault-sample">
           <figcaption>Записи из демо <span id="sample-count" hidden>Слабые пароли <b>1</b></span></figcaption>
           <ul>
             <li>
               <span class="sample-service"><span>Почта<code>alex@example.com</code></span></span>
-              <button id="sample-fix" class="button primary press" type="button" aria-describedby="sample-grade" hidden>Исправить</button>
+              <button id="sample-fix" class="button primary press" type="button" aria-controls="sample-feedback" aria-describedby="sample-grade" hidden>Исправить</button>
               <div id="sample-feedback" hidden>
+                <div id="sample-comparison" class="fold" inert>
+                  <div>
+                    <div class="sample-pair">
+                      <div>
+                        <span id="sample-before">Текущий пароль</span>
+                        <code id="sample-old" dir="ltr"></code>
+                        <span class="sample-track" aria-hidden="true"><span></span></span>
+                        <span class="sample-rating">Слабый · 6 цифр</span>
+                      </div>
+                      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+                      <div class="sample-result">
+                        <span id="sample-after">Новый пароль</span>
+                        <button id="sample-again" type="button" aria-label="Сгенерировать другой пароль" title="Сгенерировать другой пароль" hidden>
+                          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-6l3 3m0-6v6h-6m6 5a9 9 0 0 1-15 6l-3-3m0 6v-6h6"/></svg>
+                        </button>
+                        <code id="sample-new" dir="ltr"></code>
+                        <span class="sample-track" aria-hidden="true"><span id="sample-strength"></span></span>
+                        <span class="sample-rating" id="sample-rating"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
                 <span id="sample-grade" role="status">Слабый пароль</span>
                 <span class="sample-track" aria-hidden="true"><span></span></span>
               </div>
@@ -94,7 +116,7 @@
             <li><span class="sample-service"><span>Учебный портал<code>student.demo</code></span></span></li>
             <li><span class="sample-service"><span>Форум<code>reader.demo</code></span></span></li>
           </ul>
-          <p id="sample-note" hidden>Изменения в примере сохраняются до перезагрузки страницы.</p>
+          <p id="sample-note" hidden>Пароли в примере учебные. Изменения действуют до перезагрузки страницы.</p>
         </figure>
         <div class="detail-list enter">
           <div class="detail">

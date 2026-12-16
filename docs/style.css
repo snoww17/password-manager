@@ -106,7 +106,40 @@ h2 { font-size: clamp(2.15rem,3.8vw,3.75rem); line-height: 1.1; letter-spacing: 
 #sample-feedback { width: 100%; color: var(--muted); font-size: .88rem }
 .sample-track { display: block; margin-top: .5rem; height: 4px; border-radius: 2px; overflow: hidden; background: var(--line) }
 .sample-track span { display: block; height: 100%; background: var(--paper); transform-origin: left; transform: scaleX(.2) }
+#sample-comparison.open ~ .sample-track { display: none }
+.sample-pair {
+  display: grid; grid-template-columns: minmax(0,.75fr) 1.2rem minmax(0,1.25fr);
+  gap: clamp(.65rem,3cqi,1.125rem); align-items: center;
+  margin: .25rem 0 .65rem; padding: 1rem 1.1rem;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+}
+.sample-pair > .icon { width: 100%; height: auto; margin-bottom: .95rem; color: var(--subtle) }
+.sample-pair code {
+  color: var(--paper); font-size: clamp(1rem,3.35cqi,1.18rem); margin: .38rem 0 .62rem;
+  line-height: 1.55; user-select: all;
+}
+.sample-result { position: relative }
+#sample-new:empty::before { content: "Ещё не создан"; font: .9rem var(--sans); color: var(--subtle) }
+#sample-strength { transform: scaleX(0); background: var(--accent) }
+.sample-rating { display: block; margin-top: .48rem; font-size: .815rem }
+#sample-again {
+  position: absolute; top: -.68rem; right: -.65rem; display: grid; place-items: center;
+  width: 2.75rem; height: 2.75rem; border-radius: 10px; color: var(--accent);
+}
+#sample-again:focus-visible { outline-offset: -3px }
+#sample-again .icon { width: 1.05rem; height: 1.05rem; transition: transform .32s var(--ease) }
+@media (hover: hover) {
+  #sample-again:hover { color: var(--paper); background: var(--line) }
+  #sample-again:hover .icon { transform: rotate(45deg) }
+}
+#sample-again:active .icon { transform: rotate(110deg) }
 #sample-note { margin-top: .7rem; font-size: .82rem; color: var(--muted) }
+@container (max-width: 440px) {
+  .sample-pair { grid-template-columns: minmax(0,1fr); gap: .95rem; padding: .9rem 1rem }
+  .sample-pair > .icon { display: none }
+  .sample-pair code { margin-block: .2rem .4rem }
+  .sample-rating { margin-top: .3rem }
+}
 @container (max-width: 375px) {
   #sample-fix { width: 100% }
 }
