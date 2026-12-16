@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test entry-search.test.mjs"
+    "test": "node --test entry-search.test.mjs entry-password.test.mjs"
   },
   "dependencies": {
     "driver.js": "1.4.0",
