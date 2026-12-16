@@ -3,7 +3,7 @@
   "info": {
     "title": "Менеджер паролей",
     "description": "API учебного проекта. Регистрация и вход, работа с личными записями и генерация паролей.",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "paths": {
     "/health": {
@@ -537,7 +537,7 @@
         "tags": [
           "Записи"
         ],
-        "summary": "Получить пароль своей записи после подтверждения",
+        "summary": "Получить пароль своей записи в активной сессии",
         "operationId": "reveal_password_entries__entry_id__password_post",
         "security": [
           {
@@ -556,16 +556,6 @@
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MasterPassword"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -579,9 +569,6 @@
           },
           "401": {
             "description": "Сессия отсутствует или истекла"
-          },
-          "403": {
-            "description": "Неверный мастер-пароль"
           },
           "404": {
             "description": "Запись не найдена"
@@ -898,24 +885,6 @@
           "expires_in"
         ],
         "title": "LoginView"
-      },
-      "MasterPassword": {
-        "properties": {
-          "master_password": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 12,
-            "format": "password",
-            "title": "Master Password",
-            "writeOnly": true
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "master_password"
-        ],
-        "title": "MasterPassword"
       },
       "NewEntry": {
         "properties": {

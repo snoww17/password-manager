@@ -49,7 +49,6 @@ class VaultAPITest(unittest.TestCase):
         self.assertEqual(created.status_code, 201)
         self.entry_url = f"/entries/{created.json()['id']}"
         self.password_url = f"{self.entry_url}/password"
-        self.confirm = {"master_password": self.owner["master_password"]}
 
     def delete_test_users(self):
         with psycopg.connect(self.db_name) as db:
@@ -62,34 +61,34 @@ class VaultAPITest(unittest.TestCase):
         return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
     def test_password_requires_valid_session(self):
-        anonymous = self.client.post(self.password_url, json=self.confirm)
+        anonymous = self.client.post(self.password_url)
         self.assertEqual(anonymous.status_code, 401)
         self.assertNotIn(self.entry_password, anonymous.text)
         self.assertEqual(self.client.post("/auth/logout", headers=self.owner_headers).status_code, 204)
-        self.assertEqual(self.client.post(self.password_url, headers=self.owner_headers, json=self.confirm).status_code, 401)
+        self.assertEqual(self.client.post(self.password_url, headers=self.owner_headers).status_code, 401)
 
     def test_other_account_cannot_read_or_change_entry(self):
         for method in ("GET", "DELETE"):
             self.assertEqual(self.client.request(method, self.entry_url, headers=self.other_headers).status_code, 404)
         update = self.client.put(self.entry_url, headers=self.other_headers, json={"service": "Тест", "login": "example"})
         self.assertEqual(update.status_code, 404)
-        secret = self.client.post(self.password_url, headers=self.other_headers, json=self.confirm)
+        secret = self.client.post(self.password_url, headers=self.other_headers)
         self.assertEqual(secret.status_code, 404)
         self.assertNotIn(self.entry_password, secret.text)
         self.assertEqual(self.client.get("/entries", headers=self.other_headers).json(), [])
 
-    def test_owner_reenters_master_password(self):
-        missing = self.client.post(self.password_url, headers=self.owner_headers, json={})
-        self.assertEqual(missing.status_code, 422)
-        wrong = self.client.post(self.password_url, headers=self.owner_headers, json={
-            "master_password": self.other["master_password"],
+    def test_login_still_requires_master_password(self):
+        wrong = self.client.post("/auth/login", json={
+            "username": self.owner["username"], "master_password": self.other["master_password"],
         })
-        self.assertEqual(wrong.status_code, 403)
-        self.assertNotIn("Example-other-2026!", wrong.text)
+        self.assertEqual(wrong.status_code, 401)
+        self.assertNotIn("access_token", wrong.json())
+
+    def test_owner_can_request_password_without_resending_credentials(self):
         legacy_get = self.client.get(self.password_url, headers=self.owner_headers)
         self.assertIn(legacy_get.status_code, (404, 405))
         self.assertNotIn(self.entry_password, legacy_get.text)
-        correct = self.client.post(self.password_url, headers=self.owner_headers, json=self.confirm)
+        correct = self.client.post(self.password_url, headers=self.owner_headers)
         self.assertEqual(correct.status_code, 200)
         self.assertEqual(correct.headers["cache-control"], "no-store")
         self.assertEqual(correct.json(), {"password": self.entry_password})
@@ -98,7 +97,7 @@ class VaultAPITest(unittest.TestCase):
         token = self.owner_headers["Authorization"].split()[1]
         with psycopg.connect(self.db_name) as db:
             db.execute("UPDATE sessions SET expires_at = now() WHERE token_hash = %s", (sha256(token.encode()).digest(),))
-        expired = self.client.post(self.password_url, headers=self.owner_headers, json=self.confirm)
+        expired = self.client.post(self.password_url, headers=self.owner_headers)
         self.assertEqual(expired.status_code, 401)
 
     def test_search_update_delete_and_encryption(self):
@@ -115,7 +114,7 @@ class VaultAPITest(unittest.TestCase):
             "service": "Учебная почта", "login": "changed@example.test",
         })
         self.assertEqual(changed.json()["login"], "changed@example.test")
-        self.assertEqual(self.client.post(self.password_url, headers=self.owner_headers, json=self.confirm).json()["password"],
+        self.assertEqual(self.client.post(self.password_url, headers=self.owner_headers).json()["password"],
                          self.entry_password)
         self.assertEqual(self.client.delete(self.entry_url, headers=self.owner_headers).status_code, 204)
         self.assertEqual(self.client.get(self.entry_url, headers=self.owner_headers).status_code, 404)
@@ -130,10 +129,16 @@ class VaultAPITest(unittest.TestCase):
         self.assertRegex(password, "[a-z]")
         self.assertRegex(password, "[0-9]")
         self.assertTrue(all(c.islower() or c.isdigit() for c in password))
-        schema_path = SITE / "demo" / "openapi.json"
-        static = json.loads(schema_path.read_text(encoding="utf-8"))
-        self.assertEqual(static["paths"].keys(), app.openapi()["paths"].keys())
-        self.assertEqual(static["paths"]["/entries/{entry_id}/password"].keys(), {"post"})
+        path = "/entries/{entry_id}/password"
+        operation = app.openapi()["paths"][path]["post"]
+        self.assertNotIn("requestBody", operation)
+        self.assertTrue(operation["security"])
+        for edition in ("demo", "classic"):
+            schema_path = SITE / edition / "openapi.json"
+            static = json.loads(schema_path.read_text(encoding="utf-8"))
+            self.assertEqual(static["paths"].keys(), app.openapi()["paths"].keys())
+            self.assertEqual(static["paths"][path].keys(), {"post"})
+            self.assertNotIn("requestBody", static["paths"][path]["post"])
 
     def test_create_and_view_private_images(self):
         picture = self.image_payload()

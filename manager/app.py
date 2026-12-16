@@ -23,7 +23,7 @@ from psycopg.rows import dict_row
 from entry_images import EntryBodyLimit, avatar_aad, image_aad, prepare_avatar, prepare_images
 from models import (
     ALPHABETS, MAX_ENTRY_IMAGES, Credentials, EntryImageView, EntryUpdate, EntryView,
-    GenerateRequest, LoginView, MasterPassword, NewEntry, PasswordView, UserView,
+    GenerateRequest, LoginView, NewEntry, PasswordView, UserView,
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -81,7 +81,7 @@ async def lifespan(application: FastAPI):
 app = FastAPI(
     title="Менеджер паролей",
     description="API учебного проекта. Регистрация и вход, работа с личными записями и генерация паролей.",
-    version="1.2.0",
+    version="1.3.0",
     docs_url=None,
     lifespan=lifespan,
 )
@@ -356,28 +356,21 @@ def delete_entry(entry_id: UUID, user: UserId) -> Response:
 @app.post(
     "/entries/{entry_id}/password",
     tags=["Записи"],
-    summary="Получить пароль своей записи после подтверждения",
+    summary="Получить пароль своей записи в активной сессии",
     responses={
         401: {"description": "Сессия отсутствует или истекла"},
-        403: {"description": "Неверный мастер-пароль"},
         404: {"description": "Запись не найдена"},
         409: {"description": "Ошибка проверки целостности записи"},
     },
 )
-def reveal_password(entry_id: UUID, body: MasterPassword, user: UserId, key: Cipher) -> PasswordView:
+def reveal_password(entry_id: UUID, user: UserId, key: Cipher) -> PasswordView:
     with connect() as db:
         row = db.execute(
-            """SELECT entries.password_ciphertext, users.password_hash
-            FROM entries JOIN users ON users.id = entries.user_id
-            WHERE entries.id = %s AND entries.user_id = %s""",
+            "SELECT password_ciphertext FROM entries WHERE id = %s AND user_id = %s",
             (entry_id, user),
         ).fetchone()
     if row is None:
         raise missing_entry()
-    try:
-        HASHER.verify(row["password_hash"], body.master_password.get_secret_value())
-    except VerifyMismatchError:
-        raise HTTPException(403, "Неверный мастер-пароль") from None
     blob = row["password_ciphertext"]
     try:
         password = key.decrypt(blob[:12], blob[12:], user.bytes + entry_id.bytes).decode("utf-8")
