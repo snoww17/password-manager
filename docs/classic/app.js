@@ -1,4 +1,5 @@
 import { bindEntryPassword } from '../demo/entry-password.js?v=6311f2e3';
+import { bindEditorPassword } from '../demo/editor-password.js?v=23137191';
 import { demoMode } from './config.js';
 import { avatarChanges, avatarIcon, clearAvatarPicker, clearAvatars, openAvatarPicker, showAvatar } from './avatars.js';
 
@@ -91,7 +92,7 @@ function show(screen) {
   if (state.screen === 'detail') hidePassword();
   if (state.screen === 'editor' && screen !== 'editor') {
     $('entry-form').reset();
-    setPasswordVisible(false);
+    editorPassword.clear();
     clearAvatarPicker();
   }
   clearTimeout(searchTimer);
@@ -260,22 +261,22 @@ function setPasswordVisible(visible) {
   $('show-input').textContent = visible ? 'Скрыть' : 'Показать';
 }
 
+const editorPassword = bindEditorPassword({
+  api, setVisible: setPasswordVisible,
+});
+
 function openEditor(entry = null) {
   state.editing = entry;
   $('entry-form').reset();
   $('generator').open = false;
-  setPasswordVisible(false);
   $('editor-title').textContent = entry ? 'Редактирование записи' : 'Новая запись';
   $('editor-back-label').textContent = entry ? 'К записи' : 'К списку';
   $('service').value = entry?.service ?? '';
   $('login').value = entry?.login ?? '';
-  $('entry-password').required = !entry;
-  $('entry-hint').textContent = entry
-    ? 'Оставьте поле пустым, чтобы сохранить текущий пароль.'
-    : 'Введите пароль или создайте его при помощи генератора.';
   message('editor-message');
   message('generator-message');
   const navigation = show('editor');
+  void editorPassword.open(entry);
   openAvatarPicker(api, entry, () => navigation === state.navigation);
 }
 
@@ -333,7 +334,6 @@ $('entries').addEventListener('click', (event) => {
 $('editor-back').addEventListener('click', () => void leaveEditor());
 $('cancel').addEventListener('click', () => void leaveEditor());
 $('edit-entry').addEventListener('click', () => openEditor(state.entry));
-$('show-input').addEventListener('click', () => setPasswordVisible($('entry-password').type === 'password'));
 
 $('generate').addEventListener('click', () => {
   const length = $('length').valueAsNumber;
@@ -348,7 +348,7 @@ $('generate').addEventListener('click', () => {
     try {
       const result = await api('/passwords/generate', { method: 'POST', body: { length, groups } });
       if (navigation !== state.navigation) return;
-      $('entry-password').value = result.password;
+      editorPassword.replace(result.password);
       message('generator-message', 'Пароль подставлен в поле формы.');
     } catch (error) {
       if (navigation === state.navigation) message('generator-message', describeError(error), 'error');
@@ -361,12 +361,11 @@ $('entry-form').addEventListener('submit', (event) => {
   const fields = new FormData(event.currentTarget);
   const body = { service: fields.get('service').trim(), login: fields.get('login').trim() };
   const editing = state.editing;
-  const password = fields.get('password');
   if (!body.service || !body.login) {
     message('editor-message', 'Заполните название сервиса и логин.', 'error');
     return;
   }
-  if (!editing || password) body.password = password;
+  editorPassword.applyTo(body);
   const navigation = state.navigation;
   void whileBusy(['save', 'generate'], async () => {
     message('editor-message', 'Сохраняем запись…', 'loading');
