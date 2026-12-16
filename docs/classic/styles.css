@@ -164,10 +164,9 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .details dt { color: var(--muted); font-size: .87rem; margin-bottom: 4px; }
 .details dd { font-weight: 650; overflow-wrap: anywhere; }
 .password-line { display: grid; gap: 9px; align-items: center; }
-.password-mask { font-family: ui-monospace, monospace; letter-spacing: .14em; }
+.password-mask { justify-self: start; padding: 4px 0; margin: -4px 0; border: 0; background: none; color: inherit; font-family: ui-monospace, monospace; letter-spacing: .14em; }
 .password-value { font-family: ui-monospace, monospace; overflow-wrap: anywhere; user-select: all; }
 .password-actions { display: grid; gap: 8px; }
-#password-dialog label { margin-top: 15px; }
 #demo-credentials { margin-top: 16px; }
 #demo-credentials code { color: var(--ink); }
 dialog { width: min(calc(100% - 28px), 450px); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }

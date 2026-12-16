@@ -1,4 +1,5 @@
-import { demoMode } from './config.js?v=600f552f';
+import { bindEntryPassword } from './entry-password.js?v=6311f2e3';
+import { demoMode } from './config.js?v=0eed363a';
 import { createSearch } from './entry-search.js';
 import { updateRows, stopListMotion } from './list-motion.js';
 import {
@@ -45,12 +46,10 @@ const state = {
   register: false,
   listRequest: 0,
 };
-let passwordTimer;
-let confirmation;
 let strengthTimer;
 let strengthRequest = 0;
 const strengthLabels = ['Очень слабый', 'Слабый', 'Недостаточно надёжный', 'Надёжный', 'Очень надёжный'];
-const demoApi = demoMode ? (await import('./demo.js?v=c868408c')).demoApi : null;
+const demoApi = demoMode ? (await import('./demo.js?v=8c675b96')).demoApi : null;
 $('security-open').hidden = !demoMode;
 
 class ApiError extends Error {
@@ -103,7 +102,6 @@ async function fetchApi(path, method, body, token, binary) {
 function describeError(error) {
   switch (error.status) {
     case 401: return 'Проверьте имя пользователя и мастер-пароль.';
-    case 403: return 'Неверный мастер-пароль.';
     case 404: return 'Запись не найдена. Вернитесь к списку.';
     case 409: return 'Не удалось выполнить действие из-за конфликта данных.';
     case 413: return typeof error.detail === 'string' ? error.detail : 'Файл превышает допустимый размер.';
@@ -127,10 +125,7 @@ function show(screen) {
   stopListMotion();
   clearAvatars();
   $('detail-avatar').replaceChildren();
-  if (state.screen === 'detail') {
-    hidePassword();
-    cancelConfirmation();
-  }
+  if (state.screen === 'detail') hidePassword();
   if (state.screen === 'editor' && screen !== 'editor') {
     clearTimeout(strengthTimer);
     strengthRequest++;
@@ -637,108 +632,16 @@ $('entry-form').addEventListener('submit', (event) => {
   });
 });
 
-function hidePassword() {
-  clearTimeout(passwordTimer);
-  $('password-value').textContent = '';
-  $('password-value').hidden = true;
-  $('password-mask').hidden = false;
-  $('show-password').replaceChildren(icon(Eye), 'Показать пароль');
-  $('show-password').setAttribute('aria-pressed', 'false');
-}
-
-function showPassword(password) {
-  $('password-value').textContent = password;
-  $('password-value').hidden = false;
-  $('password-mask').hidden = true;
-  $('show-password').replaceChildren(icon(EyeOff), 'Скрыть пароль');
-  $('show-password').setAttribute('aria-pressed', 'true');
-  passwordTimer = setTimeout(hidePassword, 15000);
-}
-
-function cancelConfirmation() {
-  confirmation = null;
-  $('password-form').reset();
-  if ($('password-dialog').open) $('password-dialog').close();
-}
-
-function confirmPassword(action) {
-  if (!state.entry || $('password-dialog').open) return;
-  if (action === 'copy' && !navigator.clipboard) {
-    message('detail-message', 'Буфер обмена недоступен.', 'error');
-    return;
-  }
-  confirmation = { action, entryId: state.entry.id };
-  $('confirm-user').value = $('username').textContent;
-  $('password-title').textContent = action === 'show' ? 'Показать пароль' : 'Копировать пароль';
-  message('password-message');
-  $('password-dialog').showModal();
-  $('confirm-password').focus();
-}
-
-$('show-password').addEventListener('click', () => {
-  if ($('password-value').hidden) confirmPassword('show');
-  else hidePassword();
+const hidePassword = bindEntryPassword({
+  state, api, describeError,
+  onMessage: text => message('detail-message', text, 'error'),
+  renderToggle: (button, visible, label) => button.replaceChildren(icon(visible ? EyeOff : Eye), label),
+  onCopy: button => copied(button, 'Пароль скопирован'),
 });
+
 $('copy-login').addEventListener('click', () => void copyLogin(state.entry, $('copy-login')));
-$('copy-password').addEventListener('click', () => confirmPassword('copy'));
-$('confirm-cancel').addEventListener('click', cancelConfirmation);
-$('password-dialog').addEventListener('cancel', (event) => {
-  event.preventDefault();
-  cancelConfirmation();
-});
-
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    hidePassword();
-    masterVisible(false);
-    cancelConfirmation();
-  }
-});
-
-$('password-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  const request = confirmation;
-  if (!request) return;
-  const body = { master_password: $('confirm-password').value };
-  $('confirm-password').value = '';
-
-  void whileBusy(['confirm-submit'], async () => {
-    message('password-message', 'Проверяем мастер-пароль…', 'loading');
-    const password = api(`/entries/${request.entryId}/password`, { method: 'POST', body })
-      .then((result) => {
-        if (confirmation !== request) throw new DOMException('Confirmation closed', 'AbortError');
-        return result.password;
-      });
-
-    try {
-      if (request.action === 'show') {
-        showPassword(await password);
-        message('detail-message');
-      } else {
-        if (navigator.clipboard.write && window.ClipboardItem) {
-          const content = password.then((value) => new Blob([value], { type: 'text/plain' }));
-          const item = new ClipboardItem({ 'text/plain': content });
-          try {
-            await Promise.all([navigator.clipboard.write([item]), password]);
-          } catch (error) {
-            await password;
-            throw error;
-          }
-        } else {
-          await navigator.clipboard.writeText(await password);
-        }
-        if (confirmation !== request) return;
-        copied($('copy-password'), 'Пароль скопирован');
-      }
-      cancelConfirmation();
-    } catch (error) {
-      if (confirmation !== request) return;
-      message('password-message', error.name === 'NotAllowedError'
-        ? 'Браузер заблокировал копирование.'
-        : describeError(error), 'error');
-      $('confirm-password').focus();
-    }
-  });
+  if (document.hidden) masterVisible(false);
 });
 
 let pendingDelete = null;

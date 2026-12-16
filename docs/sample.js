@@ -41,7 +41,7 @@ button.addEventListener('click', async () => {
     button.disabled = true;
     grade.textContent = 'Проверяем новый пароль…';
     try {
-      const { generate } = await import('./demo/demo.js?v=c868408c');
+      const { generate } = await import('./demo/demo.js?v=8c675b96');
       draft = generate({ length: 20, groups: ['lower', 'upper', 'digits', 'symbols'] }).password;
       const [score] = await scoreEntries([{ ...mail, password: draft }]);
       if (isWeak(score)) present('generate', 'Сгенерировать', 'Попробуйте другой пароль.', score);

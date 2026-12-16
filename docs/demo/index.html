@@ -14,14 +14,14 @@
   <link rel="preload" href="./onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./driver.css">
-  <link rel="stylesheet" href="./styles.css?v=dae244a2">
-  <script type="module" blocking="render" src="./config.js?v=600f552f"></script>
+  <link rel="stylesheet" href="./styles.css?v=5702e5b9">
+  <script type="module" blocking="render" src="./config.js?v=0eed363a"></script>
   <link rel="modulepreload" href="./strength.js?v=dae62013">
   <link rel="modulepreload" href="./entry-search.js">
   <link rel="modulepreload" href="./search.js">
   <link rel="modulepreload" href="./lucide.js">
   <link rel="modulepreload" href="./avatars.js">
-  <script type="module" src="./app.js?v=6a9e9e45"></script>
+  <script type="module" src="./app.js?v=827cf0ea"></script>
 </head>
 <body>
   <div class="scenery" aria-hidden="true"><div class="snow"></div></div>
@@ -179,7 +179,7 @@
             <div>
               <dt>Пароль</dt>
               <dd class="password-line">
-                <span id="password-mask" class="password-mask" aria-label="Пароль скрыт">••••••••••••</span>
+                <button id="password-mask" class="password-mask" type="button" aria-controls="password-value" aria-label="Показать скрытый пароль" title="Показать пароль">••••••••••••</button>
                 <span id="password-value" class="password-value" hidden></span>
                 <div class="password-actions">
                   <button id="show-password" class="button button-outline" type="button" aria-controls="password-value" aria-pressed="false">Показать пароль</button>
@@ -250,20 +250,6 @@
     </section>
   </main>
 
-
-  <dialog id="password-dialog" aria-labelledby="password-title">
-    <form id="password-form">
-      <h2 id="password-title">Подтвердите доступ</h2>
-      <input id="confirm-user" type="text" autocomplete="username" hidden readonly>
-      <label for="confirm-password">Мастер-пароль</label>
-      <input id="confirm-password" name="master_password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
-      <p id="password-message" class="message" role="status" hidden></p>
-      <div class="actions">
-        <button id="confirm-submit" class="button button-primary" type="submit">Подтвердить</button>
-        <button id="confirm-cancel" class="button button-quiet" type="button">Отмена</button>
-      </div>
-    </form>
-  </dialog>
 
   <div id="toast" role="status" hidden></div>
 

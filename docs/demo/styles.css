@@ -303,7 +303,7 @@ body:has(.auth-screen:not([hidden])) main { padding: 0; width: min(460px, 100% -
 .login-line { justify-content: space-between; margin-block: -10px; flex-wrap: nowrap }
 .password-line { display: grid; gap: 18px }
 .password-actions .button { min-height: 44px; padding-inline: 11px; font-size: .86rem }
-.password-mask { letter-spacing: .15em }
+.password-mask { justify-self: start; letter-spacing: .15em; padding-block: 4px; margin-block: -4px }
 .password-value { font-family: ui-monospace, Consolas, monospace; white-space: pre-wrap; animation: fade .24s }
 .detail-actions { justify-content: space-between }
 .button-danger { color: var(--danger) }

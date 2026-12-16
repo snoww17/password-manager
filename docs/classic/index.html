@@ -7,8 +7,8 @@
   <meta name="description" content="Учебный менеджер паролей.">
   <title>Менеджер паролей</title>
   <link rel="icon" href="../demo/snowward.svg?v=4841fab3">
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js?v=90c19d3a"></script>
+  <link rel="stylesheet" href="./styles.css?v=b4a4c79e">
+  <script type="module" src="./app.js?v=76550913"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">К содержимому</a>
@@ -101,7 +101,7 @@
             <div>
               <dt>Пароль</dt>
               <dd class="password-line">
-                <span id="password-mask" class="password-mask" aria-label="Пароль скрыт">••••••••••••</span>
+                <button id="password-mask" class="password-mask" type="button" aria-controls="password-value" aria-label="Показать скрытый пароль" title="Показать пароль">••••••••••••</button>
                 <span id="password-value" class="password-value" hidden></span>
                 <div class="password-actions">
                   <button id="show-password" class="button button-outline" type="button" aria-controls="password-value" aria-pressed="false">Показать пароль</button>
@@ -166,19 +166,6 @@
     </section>
   </main>
 
-
-  <dialog id="password-dialog" aria-labelledby="password-title">
-    <form id="password-form">
-      <h2 id="password-title">Подтвердите доступ</h2>
-      <label for="confirm-password">Мастер-пароль</label>
-      <input id="confirm-password" name="master_password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
-      <p id="password-message" class="message" role="status" hidden></p>
-      <div class="actions">
-        <button id="confirm-submit" class="button button-primary" type="submit">Подтвердить</button>
-        <button id="confirm-cancel" class="button button-quiet" type="button">Отмена</button>
-      </div>
-    </form>
-  </dialog>
 
   <dialog id="delete-dialog" aria-labelledby="delete-title">
     <form method="dialog">

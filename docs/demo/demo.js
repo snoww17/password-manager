@@ -1,5 +1,5 @@
 import { scoreEntries, isWeak } from './strength.js?v=dae62013';
-import { DEMO_PASSWORD } from './credentials.js?v=a1b6f695';
+import { DEMO_PASSWORD } from './credentials.js?v=015a9bb5';
 
 const alphabets = {
   lower: 'abcdefghijklmnopqrstuvwxyz',
@@ -140,7 +140,6 @@ export async function demoApi(requestPath, method, body, token) {
   if (resource === 'password') {
     if (imageId) fail(404);
     if (method !== 'POST') fail(405);
-    if (body?.master_password !== DEMO_PASSWORD) fail(403);
     return { password: entry.password };
   }
   if (method === 'DELETE') {
